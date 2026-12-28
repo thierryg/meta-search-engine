@@ -1,0 +1,70 @@
+{
+ "lists": [
+  {
+   "name": "eMule Security",
+   "url": "https://upd.emule-security.org/server.met",
+   "enabled": true,
+   "note": "Reference list, recommended by the eMule and aMule projects."
+  },
+  {
+   "name": "Shortypower",
+   "url": "https://shortypower.org/server.met",
+   "enabled": true,
+   "note": "Aggregated list, documented by aMule."
+  },
+  {
+   "name": "Gruk.org",
+   "url": "http://www.gruk.org/list.php",
+   "enabled": true,
+   "note": "Page with ed2k links."
+  },
+  {
+   "name": "eMuling",
+   "url": "http://emuling.gitlab.io/server.met",
+   "enabled": true,
+   "note": ""
+  },
+  {
+   "name": "aMule-tools (Codeberg)",
+   "url": "https://codeberg.org/boredsquirrel/aMule-tools/raw/branch/main/met/server.met",
+   "enabled": true,
+   "note": "Community list."
+  },
+  {
+   "name": "Server-met.de",
+   "url": "http://www.server-met.de/dl.php?load=gz&trace=0",
+   "enabled": false,
+   "note": "Its HTTP and HTTPS addresses redirect to each other: refused on 2026-12-27."
+  },
+  {
+   "name": "eMule Qt",
+   "url": "https://emule-qt.org/fr/help/server-list/",
+   "enabled": false,
+   "note": "Page that recommends the list of eMule Security."
+  },
+  {
+   "name": "Electronika",
+   "url": "https://electronika.fr/wordpress/2023/08/12/servers-met-pour-emule-ou-amule/?i=1",
+   "enabled": false,
+   "note": "Did not answer on 2026-12-27."
+  },
+  {
+   "name": "eMule Security (page)",
+   "url": "https://www.emule-security.org/serverlist",
+   "enabled": false,
+   "note": "Web page; its file is the first list."
+  },
+  {
+   "name": "2z4u.de",
+   "url": "http://2z4u.de/blteyyh3/max/server.met",
+   "enabled": false,
+   "note": "Domain for sale on 2026-12-27: no longer a list."
+  },
+  {
+   "name": "eMule Inside",
+   "url": "http://www.emule-inside.net/server.met",
+   "enabled": false,
+   "note": "Domain for sale on 2026-12-27: no longer a list."
+  }
+ ]
+}

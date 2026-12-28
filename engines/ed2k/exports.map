@@ -1,0 +1,4 @@
+{
+  global: mse_ed2k_*;
+  local: *;
+};

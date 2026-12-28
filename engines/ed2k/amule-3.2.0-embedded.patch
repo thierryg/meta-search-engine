@@ -1,0 +1,138 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index a7529c9..b4b6057 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -20,8 +20,8 @@ set (PACKAGE_NAME "aMule")
+ set (PACKAGE_STRING "aMule GIT")
+ set (PACKAGE_TARNAME "amule")
+ set (PACKAGE_URL \"\")
+-set (PACKAGE_VERSION "GIT")
+-set (VERSION "GIT")
++set (PACKAGE_VERSION "3.2.0")
++set (VERSION "3.2.0")
+ set (DEFAULT_BUILD_TYPE "Release")
+ set (RECONF_COMMAND ${CMAKE_COMMAND})
+ set (CMAKE_EXPORT_COMPILE_COMMANDS ON)
+diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
+index c1fd8d4..7e84cc3 100644
+--- a/src/CMakeLists.txt
++++ b/src/CMakeLists.txt
+@@ -1190,3 +1190,7 @@ if (ENABLE_NLS AND TARGET pofiles)
+ 		endif()
+ 	endforeach()
+ endif()
++
++if (MSE_BRIDGE_DIR)
++	include (${MSE_BRIDGE_DIR}/embed.cmake)
++endif()
+diff --git a/src/Logger.cpp b/src/Logger.cpp
+index 7d1f0e9..0dd4d96 100644
+--- a/src/Logger.cpp
++++ b/src/Logger.cpp
+@@ -254,7 +254,11 @@ void CLogger::DoLine(const wxString &line, bool toStdout, bool GUI_ONLY(toGUI))
+ 		m_ApplogBuf += line;
+ 		FlushApplog();
+ 
++#ifdef MSE_EMBEDDED // The standard output belongs to the application; the log is in the file.
++		if (false) {
++#else
+ 		if (m_StdoutLog || toStdout) {
++#endif
+ 			// `utf8_str()` instead of `unicode2char()`, so non-ASCII log content
+ 			// survives in stdout regardless of the process locale: `unicode2char` uses
+ 			// `wxConvLibc`, which collapses non-ASCII to `?` in the default `C` locale
+diff --git a/src/amule.cpp b/src/amule.cpp
+index aa49cd3..182dc62 100644
+--- a/src/amule.cpp
++++ b/src/amule.cpp
+@@ -188,6 +188,10 @@ CamuleDaemonApp *theApp;
+ CamuleGuiApp *theApp;
+ #endif
+ 
++#ifdef MSE_EMBEDDED
++[[noreturn]] void MseEngineFinished();
++#endif
++
+ static void UnlimitResource(RLIMIT_RESOURCE resType)
+ {
+ #if defined(HAVE_GETRLIMIT) && defined(HAVE_SETRLIMIT)
+@@ -582,6 +586,12 @@ int CamuleApp::OnExit()
+ 	theApp->FinishShutdownStatus();
+ #endif
+ 	ReleaseSingleInstance();
++#ifdef MSE_EMBEDDED
++	if (m_app_state != APP_STATE_STARTING) {
++		MseEngineFinished();
++	}
++	return 0;
++#endif
+ 	std::_Exit(0);
+ 
+ 	// Return 0 for successful program termination
+@@ -691,9 +701,11 @@ bool CamuleApp::OnInit()
+ 	// Handle CTRL-Break
+ 	signal(SIGBREAK, OnShutdownSignal);
+ #endif
++#ifndef MSE_EMBEDDED // The application handles its own signals.
+ 	// Handle sigint and sigterm
+ 	signal(SIGINT, OnShutdownSignal);
+ 	signal(SIGTERM, OnShutdownSignal);
++#endif
+ 
+ #ifdef __WXMAC__
+ 	// For listctrl's to behave on Mac
+@@ -718,8 +730,10 @@ bool CamuleApp::OnInit()
+ 	}
+ #endif
+ 
++#ifndef MSE_EMBEDDED
+ 	// Handle uncaught exceptions
+ 	InstallMuleExceptionHandler();
++#endif
+ 
+ 	if (!InitCommon(AMULE_APP_BASE::argc, AMULE_APP_BASE::argv)) {
+ 		return false;
+diff --git a/src/amuleAppCommon.cpp b/src/amuleAppCommon.cpp
+index a82aa50..86ac90f 100644
+--- a/src/amuleAppCommon.cpp
++++ b/src/amuleAppCommon.cpp
+@@ -717,7 +717,9 @@ bool CamuleAppCommon::InitCommon(int argc, wxChar **argv)
+ 	// wx-caught signals, but a glibc heap abort still kills us silently, and that is the case
+ 	// this exists to report. wx covers SIGSEGV/SIGBUS/SIGILL/SIGFPE and never SIGABRT or SIGTRAP.
+ 	// After wxHandleFatalExceptions() above, so the SIGILL handler has wx's to chain into.
++#ifndef MSE_EMBEDDED
+ 	InstallFatalAbortHandler();
++#endif
+ 	// The banner is written from a signal handler and cannot format anything, so the build is
+ 	// recorded up front; without it a pasted report does not say which binary produced it.
+ 	SetFatalAbortVersionLine((const char *)unicode2char(CFormat("%s on %s") % FullMuleVersion % OSType));
+diff --git a/src/amuled.cpp b/src/amuled.cpp
+index 5c3bdf4..137f055 100644
+--- a/src/amuled.cpp
++++ b/src/amuled.cpp
+@@ -234,6 +234,8 @@ static void AmuledDaemonizeEarly()
+ 
+ #ifdef __WINDOWS__
+ int main()
++#elif defined(MSE_EMBEDDED)
++[[maybe_unused]] static int UnusedMain(int argc, char **argv)
+ #else
+ int main(int argc, char **argv)
+ #endif
+@@ -283,8 +285,16 @@ static BOOL CtrlHandler(DWORD fdwCtrlType)
+ 
+ #endif // __WINDOWS__
+ 
++#ifdef MSE_EMBEDDED
++void MseEngineReady();
++#endif
++
+ int CamuleDaemonApp::OnRun()
+ {
++#ifdef MSE_EMBEDDED // Controlled by direct calls, without the External Connections.
++	MseEngineReady();
++	return wxApp::OnRun();
++#endif
+ 	if (!thePrefs::AcceptExternalConnections()) {
+ 		AddLogLineCS(_("ERROR: aMule daemon cannot be used when external connections are disabled. "
+ 			       "To enable External Connections, use either a normal aMule, start amuled with "

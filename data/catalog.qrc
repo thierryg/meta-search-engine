@@ -1,0 +1,9 @@
+<RCC>
+  <qresource prefix="/catalog">
+    <file alias="sources.json">catalog/sources.json</file>
+    <file alias="search-engines.json">catalog/search-engines.json</file>
+    <file alias="agents.json">catalog/agents.json</file>
+    <file alias="models.json">catalog/models.json</file>
+    <file alias="emule-servers.json">catalog/emule-servers.json</file>
+  </qresource>
+</RCC>

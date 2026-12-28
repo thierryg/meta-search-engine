@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.thierryg.meta-search-engine</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Meta Search Engine</name>
+  <summary>Search many sources from one window</summary>
+  <description>
+    <p>Searches audio, video, archives, applications and documents in web search engines, digital libraries,
+      software archives, torrent indexes, the eD2k and Kad networks and onion services.</p>
+    <p>Downloads the results. Tor, the core of aMule and a BitTorrent client are integrated.</p>
+  </description>
+  <launchable type="desktop-id">meta-search-engine.desktop</launchable>
+  <url type="homepage">https://github.com/thierryg/meta-search-engine</url>
+  <url type="bugtracker">https://github.com/thierryg/meta-search-engine/issues</url>
+  <developer_name>Thierry GAYET</developer_name>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="2.1.0" date="2026-12-28"/>
+    <release version="2.0.0" date="2026-12-28"/>
+    <release version="1.0.0" date="2026-12-27"/>
+  </releases>
+</component>

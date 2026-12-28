@@ -1,0 +1,22 @@
+[Desktop Entry]
+Type=Application
+Name=Meta Search Engine
+GenericName=Search
+Comment=Search the web, digital libraries, archives, torrents, eD2k and onion services
+Comment[fr]=Rechercher sur le web, dans les bibliothèques, les archives, les torrents, eD2k et les services onion
+Comment[de]=Web, Bibliotheken, Archive, Torrents, eD2k und Onion-Dienste durchsuchen
+Comment[nl]=Doorzoek het web, bibliotheken, archieven, torrents, eD2k en onion-diensten
+Comment[es]=Buscar en la web, bibliotecas, archivos, torrents, eD2k y servicios onion
+Comment[it]=Cerca nel web, nelle biblioteche, negli archivi, nei torrent, in eD2k e nei servizi onion
+Comment[pt]=Pesquisar na web, bibliotecas, arquivos, torrents, eD2k e serviços onion
+Comment[id]=Cari di web, perpustakaan, arsip, torrent, eD2k, dan layanan onion
+Comment[zh_TW]=搜尋網頁、數位圖書館、典藏、種子、eD2k 與 onion 服務
+Comment[ja]=ウェブ、電子図書館、アーカイブ、トレント、eD2k、onion サービスを検索
+Comment[ru]=Поиск в интернете, библиотеках, архивах, торрентах, eD2k и onion-сервисах
+Comment[ko]=웹, 도서관, 아카이브, 토렌트, eD2k, onion 서비스 검색
+Exec=meta-search-engine
+Icon=meta-search-engine
+Terminal=false
+Categories=Network;Qt;
+Keywords=search;ebook;torrent;archive;tor;amule;
+StartupNotify=true

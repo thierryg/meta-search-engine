@@ -1,0 +1,79 @@
+{
+ "format": 1,
+ "models": [
+  {
+   "id": "qwen3-1.7b",
+   "name": "Qwen3 1.7B",
+   "description": "Fast, for every computer. Understands more than 100 languages.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/daeb8e2d528a760970442092f6bf1e55c3b659eb/Qwen3-1.7B-Q4_K_M.gguf",
+   "sha256": "d2387ca2dbfee2ffabce7120d3770dadca0b293052bc2f0e138fdc940d9bc7b5",
+   "size": 1282439264,
+   "memoryMiB": 2000,
+   "recommended": true
+  },
+  {
+   "id": "qwen3.5-0.8b",
+   "name": "Qwen3.5 0.8B",
+   "description": "The smallest one, for the computers with little memory. Less precise.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/ggml-org/Qwen3.5-0.8B-GGUF/resolve/1c0b5292de5ccd62235595d1557c0d70d46c3d9d/Qwen3.5-0.8B-Q8_0.gguf",
+   "sha256": "49738991d8d1441056f9048043a518bf61ff8c83bb51eed9b621358f7797da30",
+   "size": 833590240,
+   "memoryMiB": 1100
+  },
+  {
+   "id": "qwen3-4b",
+   "name": "Qwen3 4B",
+   "description": "More precise and slower.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/Qwen/Qwen3-4B-GGUF/resolve/bc640142c66e1fdd12af0bd68f40445458f3869b/Qwen3-4B-Q4_K_M.gguf",
+   "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
+   "size": 2497280256,
+   "memoryMiB": 3600,
+   "ranks": true
+  },
+  {
+   "id": "qwen3.5-4b",
+   "name": "Qwen3.5 4B",
+   "description": "The most precise of the small ones, for a recent processor.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/ggml-org/Qwen3.5-4B-GGUF/resolve/8d43d974efc48399cb58957ad49c8b26bf5a109c/Qwen3.5-4B-Q4_K_M.gguf",
+   "sha256": "217002fa8008ef4fc6d548353a3aebef055a96e6ff8e0e2c0953ef8254a89c14",
+   "size": 3032091584,
+   "memoryMiB": 5000,
+   "ranks": true
+  },
+  {
+   "id": "qwen3-8b",
+   "name": "Qwen3 8B",
+   "description": "For a powerful computer with 16 GB of memory or more.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+   "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+   "size": 5027783488,
+   "memoryMiB": 6500,
+   "ranks": true
+  },
+  {
+   "id": "smollm3-3b",
+   "name": "SmolLM3 3B",
+   "description": "European model: English, French, Spanish, German, Italian and Portuguese.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/ggml-org/SmolLM3-3B-GGUF/resolve/4965cb60b150737b68a0408c36aeefb65078f894/SmolLM3-Q4_K_M.gguf",
+   "sha256": "8334b850b7bd46238c16b0c550df2138f0889bf433809008cc17a8b05761863e",
+   "size": 1915305312,
+   "memoryMiB": 2700
+  },
+  {
+   "id": "qwen2.5-1.5b",
+   "name": "Qwen2.5 1.5B",
+   "description": "Older model, light and proven.",
+   "license": "Apache-2.0",
+   "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/91cad51170dc346986eccefdc2dd33a9da36ead9/qwen2.5-1.5b-instruct-q4_k_m.gguf",
+   "sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+   "size": 1117320736,
+   "memoryMiB": 1700
+  }
+ ]
+}

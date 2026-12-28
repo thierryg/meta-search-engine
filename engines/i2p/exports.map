@@ -1,0 +1,4 @@
+{
+  global: mse_i2p_*;
+  local: *;
+};

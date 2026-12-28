@@ -1,0 +1,236 @@
+{
+ "format": 1,
+ "revision": "2026-12-28",
+ "sources": [
+  {
+   "id": "agent-claude",
+   "name": "Claude",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.anthropic.com",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Anthropic. Searches the web, and can be the model of the assistant.",
+   "options": {
+    "protocol": "claude",
+    "model": "claude-opus-5-6",
+    "keyPage": "https://platform.claude.com/settings/keys"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-openai",
+   "name": "ChatGPT (OpenAI)",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.openai.com",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "OpenAI. Searches the web, and can be the model of the assistant.",
+   "options": {
+    "protocol": "responses",
+    "model": "gpt-6.2-sol",
+    "keyPage": "https://platform.openai.com/api-keys"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-gemini",
+   "name": "Gemini",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://generativelanguage.googleapis.com",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Google. Searches the web, and can be the model of the assistant.",
+   "options": {
+    "protocol": "gemini",
+    "model": "gemini-4-neon",
+    "keyPage": "https://aistudio.google.com/apikey"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-mistral",
+   "name": "Mistral",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.mistral.ai",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Mistral AI, in France. Searches the web, and can be the model of the assistant.",
+   "options": {
+    "protocol": "mistral",
+    "model": "mistral-medium-latest",
+    "keyPage": "https://console.mistral.ai/api-keys"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-grok",
+   "name": "Grok",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.x.ai",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "xAI. Searches the web, and can be the model of the assistant.",
+   "options": {
+    "protocol": "responses",
+    "model": "grok-4.7",
+    "keyPage": "https://console.x.ai"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-perplexity",
+   "name": "Perplexity",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.perplexity.ai",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 60,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Web search engine for the agents. Returns pages, without a language model.",
+   "options": {
+    "protocol": "perplexity",
+    "keyPage": "https://www.perplexity.ai/account/api/keys"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-deepseek",
+   "name": "DeepSeek",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://api.deepseek.com",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Model for the assistant. It has no web search here.",
+   "options": {
+    "protocol": "chat",
+    "model": "deepseek-flash",
+    "keyPage": "https://platform.deepseek.com/api_keys"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-exa",
+   "name": "Exa",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://mcp.exa.ai/mcp",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 60,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Web search for the agents, through MCP. Works without an account, with limits.",
+   "options": {
+    "protocol": "mcp",
+    "tool": "web_search_exa"
+   }
+  },
+  {
+   "id": "agent-microsoft-learn",
+   "name": "Microsoft Learn",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://learn.microsoft.com/api/mcp",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 60,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Documentation of Microsoft and Azure, through MCP. No account.",
+   "options": {
+    "protocol": "mcp",
+    "tool": "microsoft_docs_search"
+   }
+  },
+  {
+   "id": "agent-aws",
+   "name": "AWS Knowledge",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://knowledge-mcp.global.api.aws",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 60,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Documentation of Amazon Web Services, through MCP. No account.",
+   "options": {
+    "protocol": "mcp"
+   }
+  },
+  {
+   "id": "agent-tavily",
+   "name": "Tavily",
+   "group": "ai",
+   "kind": "agent",
+   "url": "https://mcp.tavily.com/mcp",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 60,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Web search for the agents, through MCP.",
+   "options": {
+    "protocol": "mcp",
+    "keyPage": "https://app.tavily.com"
+   },
+   "auth": "bearer"
+  },
+  {
+   "id": "agent-ollama",
+   "name": "Ollama (this computer)",
+   "group": "ai",
+   "kind": "agent",
+   "url": "http://127.0.0.1:11434",
+   "rights": "mixed",
+   "enabled": false,
+   "priority": 55,
+   "timeout": 120,
+   "topic": "ai",
+   "verified": "2026-12-28",
+   "description": "Models of a local Ollama server, which can use the graphics card. Nothing leaves the computer.",
+   "options": {
+    "protocol": "chat",
+    "model": "qwen2.5:7b",
+    "local": true
+   }
+  }
+ ]
+}

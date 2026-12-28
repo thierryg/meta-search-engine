@@ -1,0 +1,76 @@
+# Onion services that can be searched, by subject. update-catalogs.py reads this file.
+# [subject]
+# Name | search address | languages (optional)       opened in the reader of the program
+# Name | searxng | engines, separated by commas      read by the program, through a SearXNG onion instance
+#
+# Addresses: github.com/alecmuffett/real-world-onion-sites (with proofs published by the owners) and
+# github.com/libredirect/instances (front ends held by volunteers).
+# Not included: engines that do not remove abuse material, markets, and libraries of unauthorized copies.
+[general]
+Bing, DuckDuckGo, Mwmbl | searxng | bing,duckduckgo,mwmbl,brave
+Ahmia: onion services | searxng | ahmia
+archive.today | http://archiveiya74codqgiixo33q62qlrqtkgmcitqx5u2oeqnmn5bpcbiyd.onion/search/?q={query}
+[reference]
+Wikipedia, Wikibooks, Wikiversity | searxng | wikipedia,wikidata,wikibooks,wikiversity
+Wikiless: Wikipedia | http://ybgg2evrcdz37y2qes23ff3wjqjdn33tthgoagi76vhxytu4mpxiz5qd.onion/w/index.php?search={query}
+[dictionaries]
+Wiktionary, Etymonline, Duden | searxng | wiktionary,etymonline,wordnik,duden
+[science]
+arXiv, Crossref, OpenAlex, Semantic Scholar | searxng | arxiv,semantic scholar,openalex,crossref
+[medicine]
+PubMed, Europe PMC | searxng | pubmed,europepmc
+[nature]
+Wikispecies, Protein Data Bank | searxng | wikispecies,pdbe
+[news]
+Bing News, Reuters, Wikinews | searxng | bing news,reuters,wikinews,brave.news,tagesschau
+Deutsche Welle | https://www.dwnewsgngmhlplxy6o2twtfgjnrnjxbegbwqx6wnotdhkzt562tszfid.onion/search/?languageCode=en&item={query}
+BBC News | https://www.bbcnewsd73hkzno2ini43t4gblxvycyac5aw4gnv7t2rccijh7745uqd.onion/search?q={query} | en
+The Guardian | https://www.guardian2zotagl6tmjucg3lrhxdk4dw3lhbqnkvvkywawy3oqfoprid.onion/international | en
+Bellingcat | http://bellcatmbguthn3age23lrbseln2lryzv3mt7whis7ktjw4qrestbzad.onion/ | en
+[education]
+BBC Learning English | https://www.bbcweb3hytmzhn5d532owbu6oqadra5z3ar726vq5kgwwn6aucdccrad.onion/learningenglish/ | en
+[images]
+Bing Images, Openverse, Flickr, Commons | searxng | bing images,openverse,flickr,wikicommons.images,unsplash,pexels
+rimgo: Imgur | http://rimgo.catsarchywsyuss6jdxlypsw5dc7owd5u5tr6bujxb7o6xw2hipqehyd.onion/search?q={query}
+Binternet: Pinterest | http://ued2jl2ahvngdegugysin2fa6malo6omyf33j5tpfgex47erv453wbad.onion/search.php?q={query}
+[art]
+Art Institute of Chicago, ArtStation | searxng | artic,public domain image archive,artstation
+[video]
+YouTube, Dailymotion, Vimeo, PeerTube | searxng | youtube,dailymotion,vimeo,sepiasearch
+[movies]
+IMDb, Rotten Tomatoes, SensCritique | searxng | imdb,tmdb,rottentomatoes,senscritique,moviepilot
+[music]
+Bandcamp, SoundCloud, Mixcloud, Genius | searxng | bandcamp,soundcloud,mixcloud,genius
+Dumb: Genius | http://dumb.lpoaj7z2zkajuhgnlltpeqh3zyq7wk2iyeggqaduhgxhyajtdt2j7wad.onion/search?q={query}
+Intellectual: Genius | http://intellectual.catsarchywsyuss6jdxlypsw5dc7owd5u5tr6bujxb7o6xw2hipqehyd.onion/search?q={query}
+[podcasts]
+Podchaser, fyyd, Radio Browser | searxng | podchaser,fyyd,radio browser
+[games]
+Steam, Minecraft Wiki | searxng | steam,minecraft wiki
+[code]
+GitHub, GitLab, Codeberg, Stack Overflow, MDN | searxng | github,gitlab,codeberg,stackoverflow,mdn
+[software]
+PyPI, npm, Docker Hub, Gentoo | searxng | pypi,npm,docker hub,free software directory,gentoo
+Debian onion services | http://jvgypgbnfyvfopg5msp6nwr2sl2fd6xmnguq35n7rfkw3yungjn2i4yd.onion/ | en
+Tor Project onion services | http://xao2lxsmia2edq2n5zxg6uahx6xox2t7bfjw6b5vdzsxi7ezmqob6qid.onion/ | en
+[mobile]
+F-Droid, Google Play, App Store | searxng | fdroid,google play apps,apple app store
+[security]
+National Vulnerability Database | searxng | national vulnerability database
+Whonix forums | http://forums.dds6qkxpwdeubwucdiaord2xgbbeyds25rbsgr73tbfpqpt4a6vjwsyd.onion/search?q={query} | en
+DEF CON media | http://m6rqq6kocsyugo2laitup5nn32bwm3lh677chuodjfmggczoafzwfcad.onion/ | en
+Riseup: security guides | http://vww6ybal4bd7szmgncyruucpgfkqahzddi37ktceo3ah7ngmcopnpyyd.onion/en/security
+Systemli | http://7sk2kov2xwx6cbc32phynrifegg6pklmzs7luwcggtzrnlsolxxuyfyd.onion/en/index.html
+[ai]
+Hugging Face, Ollama | searxng | huggingface,huggingface datasets,ollama
+[maps]
+OpenStreetMap, Photon | searxng | openstreetmap,photon
+[travel]
+Wikivoyage | searxng | wikivoyage
+[food]
+Chefkoch | searxng | chefkoch
+[books]
+Open Library, Goodreads, Wikisource | searxng | openlibrary,goodreads,wikisource
+[social]
+Lemmy, Mastodon, Hacker News, Lobsters | searxng | lemmy posts,mastodon hashtags,tootfinder,hackernews,lobste.rs
+Redlib: Reddit | http://red.lpoaj7z2zkajuhgnlltpeqh3zyq7wk2iyeggqaduhgxhyajtdt2j7wad.onion/search?q={query}

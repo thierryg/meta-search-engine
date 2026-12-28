@@ -1,0 +1,7 @@
+/build*/
+/dist/
+*.user
+.cache/
+compile_commands.json
+.fuse_hidden*
+__pycache__/
