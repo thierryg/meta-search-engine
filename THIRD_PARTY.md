@@ -1,6 +1,6 @@
 # Third-party software
 
-The archives of the first five are downloaded and verified by `engines/CMakeLists.txt`. The others come from the distribution.
+The archives of the first six are downloaded and verified by `engines/CMakeLists.txt`. The others come from the distribution.
 
 | Component | Version | License | Use |
 |---|---|---|---|
@@ -9,6 +9,7 @@ The archives of the first five are downloaded and verified by `engines/CMakeList
 | [Tor](https://www.torproject.org/) | 0.4.9.18 | BSD-3-Clause | `libmse-tor.so` |
 | [i2pd](https://github.com/PurpleI2P/i2pd) | 3.0.0 | BSD-3-Clause | `libmse-i2p.so` |
 | [llama.cpp](https://github.com/ggml-org/llama.cpp) | 1.2.0 | MIT | `libmse-llm.so` |
+| [Hyphanet](https://github.com/hyphanet/fred) | build 1507 | GPL-2.0-or-later | Node, a separate Java program that is not modified |
 | [libtorrent-rasterbar](https://www.libtorrent.org/) | 2.0 or later | BSD-3-Clause | BitTorrent |
 | [Crypto++](https://www.cryptopp.com/) | | BSL-1.0 | Used by aMule |
 | [Boost](https://www.boost.org/) | | BSL-1.0 | Used by aMule, i2pd and libtorrent |
@@ -23,8 +24,11 @@ The archives of the first five are downloaded and verified by `engines/CMakeList
 The countries of the Tor relays come from the files `geoip` of Tor, made with the IPFire Location database (CC BY-SA 4.0).
 
 The language models are not distributed with the program: the user downloads them, and each one has its own license, which the
-program displays (Apache-2.0 for those of the catalog). The programs Hyphanet and generic-video-downloader are not included
-either: they run separately when the user installed them.
+program displays (Apache-2.0 for those of the catalog). The program generic-video-downloader is not included
+either: it runs separately when the user installed it.
+
+The node of Hyphanet comes from its official package, with the Java libraries that it needs. Their licenses are in the file
+`copyright`, installed next to them. It runs in its own process, and the program only speaks to it through local connections.
 
 ## Consequence of the GPL
 

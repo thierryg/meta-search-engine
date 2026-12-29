@@ -94,7 +94,7 @@ bool isChosen(const SystemCheck::Item& item, Services& services)
     case Subject::Kad: return services.isAllowed(SourceGroup::Emule) && settings.ed2kKad;
     case Subject::Tor: return settings.torEnabled || settings.torForEverything;
     case Subject::I2p: return services.isAllowed(SourceGroup::I2p);
-    case Subject::Hyphanet: return settings.hyphanetEnabled;
+    case Subject::Hyphanet: return services.isAllowed(SourceGroup::Hyphanet);
     case Subject::Agent: {
         const Source* agent = services.sources().find(item.id);
         return agent && agent->enabled && (settings.agentsEnabled || agent->isLocal());
@@ -220,7 +220,7 @@ void CheckDialog::addSwitch(QTreeWidgetItem* line, const SystemCheck::Item& item
 {
     auto* toggle = new Switch(nameOf(item));
     toggle->setObjectName(QStringLiteral("switch-") + (item.subject == Subject::Agent ? item.id : QString::number(int(item.subject))));
-    const bool everything = m_services.settings().torForEverything && item.subject != Subject::Hyphanet && item.subject != Subject::Agent;
+    const bool everything = m_services.settings().torForEverything && (item.subject != Subject::Hyphanet || m_services.usesHyphanetNode()) && item.subject != Subject::Agent;
     toggle->setEnabled(!everything);
     toggle->setToolTip(everything ? tr("The settings send everything through Tor.") : tr("Use %1 now and at each start of the program").arg(nameOf(item)));
     connect(toggle, &QAbstractButton::clicked, this, [this, item, toggle](bool on) {

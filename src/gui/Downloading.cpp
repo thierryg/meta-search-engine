@@ -102,7 +102,22 @@ static bool isNodeStarted(const QUrl& node)
 
 static bool allowHyphanet(QWidget* parent, Services& services)
 {
-    if (services.settings().hyphanetEnabled) {
+    if (services.isAllowed(SourceGroup::Hyphanet)) {
+        return true;
+    }
+    if (services.usesHyphanetNode()) {
+        if (services.settings().torForEverything) {
+            showError(parent, QCoreApplication::translate("Downloading", "Hyphanet cannot be used while everything must go through Tor."));
+            return false;
+        }
+        if (!confirm(parent, QCoreApplication::translate("Downloading", "Connect to the Hyphanet network?"),
+                     QCoreApplication::translate("Downloading", "The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address "
+                                                                "of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the "
+                                                                "others. The first connection takes some minutes. Nobody verifies the content of the freesites.")
+                         .arg(services.settings().hyphanetStoreMiB))) {
+            return false;
+        }
+        change(services, [](Settings& settings) { settings.hyphanetEnabled = true; });
         return true;
     }
     if (!isNodeStarted(QUrl(services.settings().hyphanetUrl))) {

@@ -13,7 +13,7 @@ written in a file, a search that leaves the computer without Tor when Tor is req
 executed, a key of an AI agent sent to another server, a page of an I2P or onion site that reaches the regular web, a catalog that starts a program, or a request of BitTorrent,
 eD2k or Kad while every search must go through Tor.
 
-The program contains aMule, Tor, i2pd and llama.cpp. Report a problem of their code to these projects, and tell us so that we update
+The program contains aMule, Tor, i2pd and llama.cpp, and installs the node of Hyphanet. Report a problem of their code to these projects, and tell us so that we update
 the version in `engines/CMakeLists.txt`.
 
 Known limits, which are not vulnerabilities, are listed in [docs/architecture.md](docs/architecture.md#19-limits).

@@ -1,10 +1,12 @@
 # Network engines built from the source code of other projects. Each one becomes a shared library
-# that only shows a small C interface, and runs in a thread of the application.
+# that only shows a small C interface, and runs in a thread of the application. The node of Hyphanet
+# is the exception: it is a Java program, which the application runs in its own process.
 #
 #   mse-ed2k   aMule (GPL-2.0-or-later) with wxBase and Crypto++
 #   mse-tor    Tor (BSD-3-Clause)
 #   mse-i2p    i2pd (BSD-3-Clause)
 #   mse-llm    llama.cpp (MIT)
+#   hyphanet   fred (GPL-2.0-or-later), already compiled by its project
 #
 # The versions and the SHA-256 of the archives are fixed. For a build without network, put the
 # archives in a directory and set MSE_ARCHIVES to it.
@@ -146,6 +148,32 @@ if(MSE_WITH_I2P)
   add_custom_command(TARGET mse_i2p POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory
     ${source}/contrib/certificates $<TARGET_FILE_DIR:mse_i2p>/i2p-certificates)
   install(DIRECTORY ${source}/contrib/certificates/ DESTINATION ${MSE_PRIVATE_LIBDIR}/i2p-certificates)
+endif()
+
+if(MSE_WITH_HYPHANET)
+  # The Debian package of the project contains the node, its libraries and the addresses of the first
+  # nodes. Java runs the same files on every processor. CMake opens it without dpkg.
+  set(node ${CMAKE_CURRENT_BINARY_DIR}/hyphanet)
+  set(java usr/share/java)
+  mse_engine(mse_hyphanet freenet_0.7.5+1507-1_amd64.deb
+    https://github.com/hyphanet/fred/releases/download/build01507/freenet_0.7.5%2B1507-1_amd64.deb
+    0dda10df155be6eac88a6124c060e9a21ab9a85b346d034e382a6f65c75bb4d4
+    DOWNLOAD_NO_EXTRACT ON
+    CONFIGURE_COMMAND ${CMAKE_COMMAND} -E tar xf <DOWNLOADED_FILE> data.tar.zst
+    COMMAND ${CMAKE_COMMAND} -E tar xf data.tar.zst
+    BUILD_COMMAND ${CMAKE_COMMAND} -E make_directory ${node}
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different usr/share/freenet/seednodes.fref ${node}/seednodes.fref
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different usr/share/doc/freenet/copyright ${node}/copyright
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/freenet-0.7.5+1507.jar ${node}/freenet.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/freenet-ext-29-0.7.5+1507.jar ${node}/freenet-ext.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/bcprov-jdk15on-1.59-0.7.5+1507.jar ${node}/bcprov.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/jna-4.5.2-0.7.5+1507.jar ${node}/jna.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/jna-platform-4.5.2-0.7.5+1507.jar ${node}/jna-platform.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/pebble-3.1.5-0.7.5+1507.jar ${node}/pebble.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/slf4j-api-1.7.25-0.7.5+1507.jar ${node}/slf4j-api.jar
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different ${java}/unbescape-1.1.6.RELEASE-0.7.5+1507.jar ${node}/unbescape.jar
+    INSTALL_COMMAND ${CMAKE_COMMAND} -E true)
+  install(DIRECTORY ${node}/ DESTINATION ${MSE_PRIVATE_LIBDIR}/hyphanet)
 endif()
 
 if(MSE_WITH_LLM)

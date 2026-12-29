@@ -10,7 +10,7 @@ Run it as a regular user. The script:
 
 1. detects the distribution, the desktop, the compiler, CMake and Qt (`--detect` stops here);
 2. installs the missing packages after your confirmation;
-3. downloads the source code of aMule, wxWidgets, Tor, i2pd and llama.cpp, and verifies their SHA-256;
+3. downloads the source code of aMule, wxWidgets, Tor, i2pd and llama.cpp, and the node of Hyphanet, and verifies their SHA-256;
 4. builds the engines and the program, then copies them to `/usr/local`;
 5. writes each action in a journal, `/var/lib/meta-search-engine-install/journal`.
 
@@ -21,6 +21,7 @@ Run it as a regular user. The script:
 | `--no-deps` | Installs no package |
 | `--without-ed2k` | Builds without the code of aMule: no eD2k, no Kad, no GPL |
 | `--without-i2p` | Builds without the I2P router |
+| `--without-hyphanet` | Does not install the node of Hyphanet, nor Java |
 | `--without-llm` | Builds without the local language models |
 | `--deps-only` | Installs the packages only, with those of the tests |
 | `--with-tests` | Runs the tests before the installation |
@@ -49,13 +50,13 @@ The settings of the other users of the computer are not modified.
 
 ## Networks
 
-Nothing has to be installed next to the program, except for Hyphanet. Each network starts when you accept it.
+Nothing has to be installed next to the program, except Java for Hyphanet: the script does it. Each network starts when you accept it. [networks.md](networks.md) explains how they work.
 
 | Network | Start | Who sees your IP address |
 |---|---|---|
 | Tor | *Settings > Tor*, or the first search in the family *Onion services* | Your Internet provider sees that you use Tor. The sites do not see you |
 | I2P | *Settings > I2P*, or the first search in this family. The first connection takes some minutes | The other routers of the network. The sites do not see you |
-| Hyphanet | *Settings > Hyphanet*, after the start of its own program | The other nodes of the network |
+| Hyphanet | *Settings > Hyphanet*, or the first search in this family. The first connection takes some minutes | The other nodes of the network |
 | Gemini, Gopher | The first search in this family | The sites. Gopher is not encrypted |
 | BitTorrent | The first torrent | The trackers and the other users of the torrent |
 | eD2k and Kad | *Transfers > eD2k and Kad > Connect* | The servers and the other users |
@@ -76,7 +77,11 @@ They are not modified and can stay installed. To use the same ports, do not run 
 
 ### Hyphanet (Freenet)
 
-Hyphanet is a Java program that must stay open to be useful to its network. Install it from <https://www.hyphanet.org/>, start it, then enable it in *Settings > Hyphanet*. The program only uses the interface of your own node, `127.0.0.1:8888`.
+The node of Hyphanet is installed with the program, and needs a Java runtime. It starts with the first search that needs it, or with the program when Hyphanet is enabled, and stops with it. It keeps up to 512 MiB of encrypted pieces of the files of all the users; *Settings > Hyphanet* changes this size and the upload speed.
+
+To use a node that you installed yourself, disable *Use the node of this program*, and verify the address, `http://127.0.0.1:8888` by default.
+
+If it does not connect, read `~/.local/share/meta-search-engine/hyphanet/node.log`.
 
 ### Audio and video pages
 

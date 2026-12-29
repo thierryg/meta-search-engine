@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>Buka hyphanet.org</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>Hyphanet tidak dapat digunakan selama semuanya harus melalui Tor.</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>Sambungkan ke jaringan Hyphanet?</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Node Hyphanet, dahulu bernama Freenet, adalah bagian dari program ini, tetapi memerlukan Java. Node lain melihat alamat IP komputer ini dan kadang dapat menebak apa yang dimintanya. Node menyimpan hingga %1 MiB potongan terenkripsi dari berkas orang lain. Sambungan pertama memerlukan beberapa menit. Tidak ada yang memeriksa isi freesite.</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>Cari di freesite Hyphanet (Freenet)</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet adalah program Java terpisah: pasang dari hyphanet.org dan jalankan. Program ini lalu menggunakan antarmuka lokalnya.</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>Alamat node lokal</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>Ditemukan oleh pencarian atau diunduh: lihat Riwayat, Torrent. Tautan dihapus bersama riwayat; batas usia tidak berlaku untuk yang sudah diunduh.</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Node Hyphanet adalah bagian dari program ini, tetapi memerlukan Java. Node dimulai pada pencarian pertama yang membutuhkannya. Sambungan pertama memerlukan beberapa menit.</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>Gunakan node dari program ini</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>Nonaktifkan opsi ini untuk memakai node yang Anda pasang sendiri, pada alamat di bawah.</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>Ruang disk untuk jaringan</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>Node menyimpan potongan terenkripsi dari berkas semua pengguna.</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>Jaringan tersembunyi lain, untuk situs .i2p. Router-nya adalah bagian dari program ini.</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>Jaringan publikasi anonim, dahulu bernama Freenet. Memerlukan program Hyphanet di komputer ini.</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>Dua jaringan teks kecil, tanpa iklan atau pelacak. Program membaca halamannya.</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>Sertifikat situs tidak valid</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>Jaringan publikasi anonim, dahulu bernama Freenet. Node-nya adalah bagian dari program ini, tetapi memerlukan Java.</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>Jaringan: menghubungkan (%1 komputer)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>Memerlukan program Hyphanet</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

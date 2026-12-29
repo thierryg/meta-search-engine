@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>Открыть hyphanet.org</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>Hyphanet нельзя использовать, пока всё должно идти через Tor.</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>Подключиться к сети Hyphanet?</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Узел Hyphanet (раньше Freenet) входит в состав этой программы, но ему нужна Java. Другие узлы видят IP-адрес этого компьютера и иногда могут угадать, что он запрашивает. Узел хранит до %1 МиБ зашифрованных фрагментов чужих файлов. Первое подключение занимает несколько минут. Содержимое фрисайтов никто не проверяет.</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>Искать на фрисайтах Hyphanet (Freenet)</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet — отдельная программа на Java: установите её с сайта hyphanet.org и запустите. Эта программа тогда использует её локальный интерфейс.</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>Адрес локального узла</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>Найденные при поиске или загруженные: см. «История», «Торренты». Они удаляются вместе с историей; срок хранения не касается загруженных.</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Узел Hyphanet входит в состав этой программы, но ему нужна Java. Он запускается при первом поиске, которому он нужен. Первое подключение занимает несколько минут.</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>Использовать узел этой программы</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>Отключите этот параметр, чтобы использовать узел, который вы установили сами, по адресу ниже.</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>Место на диске для сети</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>Узел хранит зашифрованные фрагменты файлов всех пользователей.</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>Ещё одна скрытая сеть, для сайтов .i2p. Её маршрутизатор является частью этой программы.</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>Сеть анонимных публикаций, ранее Freenet. Для неё на этом компьютере нужна программа Hyphanet.</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>Две небольшие текстовые сети без рекламы и трекеров. Программа читает их страницы.</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>Сертификат сайта недействителен</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>Сеть анонимных публикаций, раньше Freenet. Её узел входит в состав этой программы, но ему нужна Java.</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>Сеть: подключение (компьютеров: %1)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>Нужна программа Hyphanet</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

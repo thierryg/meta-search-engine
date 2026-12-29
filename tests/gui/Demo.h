@@ -19,11 +19,14 @@ public:
         i2p = router->shared;
         i2p->state.ready = true;
         i2p->state.routers = 1240;
+        auto node = std::make_unique<FakeHyphanet>();
+        hyphanet = node->shared;
+        hyphanet->state.peers = 14;
         auto model = std::make_unique<FakeLlm>();
         llm = model->state;
         services = std::make_unique<Services>(Paths{directory.filePath(QStringLiteral("config")), directory.filePath(QStringLiteral("data"))},
                                               Services::Dependencies{std::move(http), std::make_unique<MemorySecretStore>(), std::move(engine), std::make_unique<FakeTor>(),
-                                                                     std::move(model), std::move(router), capsules()});
+                                                                     std::move(model), std::move(router), capsules(), std::move(node)});
         change([this](Settings& settings) {
             settings.syncDays = 0;
             settings.downloadFolder = directory.filePath(QStringLiteral("Downloads"));
@@ -78,6 +81,7 @@ public:
     std::shared_ptr<FakeEd2k::State> ed2k;
     std::shared_ptr<FakeLlm::State> llm;
     std::shared_ptr<FakeI2p::Shared> i2p;
+    std::shared_ptr<FakeHyphanet::Shared> hyphanet;
     std::unique_ptr<Services> services;
 
 private:

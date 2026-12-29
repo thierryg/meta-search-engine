@@ -5,7 +5,7 @@ subtitle: Architecture
 
 # 1. Purpose
 
-Meta Search Engine sends one query to many sources and shows one list. The sources are very different: web interfaces that answer in JSON, feeds, result pages, the eD2k and Kad networks, the hidden networks Tor, I2P and Hyphanet, and AI agents. It also downloads the results. Tor, the I2P router i2pd, the core of aMule, a BitTorrent client and a language model run inside its process. Two programs stay outside, because the user chooses to install them: the node of Hyphanet, and generic-video-downloader for the audio and video pages. The architecture has one central idea:
+Meta Search Engine sends one query to many sources and shows one list. The sources are very different: web interfaces that answer in JSON, feeds, result pages, the eD2k and Kad networks, the hidden networks Tor, I2P and Hyphanet, and AI agents. It also downloads the results. Tor, the I2P router i2pd, the core of aMule, a BitTorrent client and a language model run inside its process. The node of Hyphanet is installed with the program, but it is written in Java and runs in its own process. One program stays outside, because the user chooses to install it: generic-video-downloader, for the audio and video pages. The architecture has one central idea:
 
 > A source is **data**, not code. A small number of generic providers read a catalog that describes every source.
 
@@ -86,7 +86,7 @@ The graphical program and the command line share the same library and the same `
 | Directory | Content |
 |---|---|
 | `src/core` | Domain, network, providers, download engines, persistence |
-| `engines` | Construction of the private libraries: aMule with its patch and its bridge, Tor, i2pd, llama.cpp |
+| `engines` | Construction of the private libraries: aMule with its patch and its bridge, Tor, i2pd, llama.cpp. Installation of the node of Hyphanet |
 | `src/books` | Files of the electronic books: opening, saving, PDF |
 | `src/gui` | Window, pages, dialogs, theme, translations |
 | `src/app`, `src/cli` | The two `main()` functions |
@@ -596,7 +596,9 @@ The window *Onion page* displays an onion page as text: no script, no image, no 
 
 `I2pService` does the same with i2pd and its HTTP proxy: a host that ends with `.i2p` only goes there, and fails when the router stops. The router answers itself while it builds its tunnels, so the first request is repeated until the limit. The router does not carry the traffic of the others unless the user accepts it.
 
-`Hyphanet` only speaks to the address of the local node. A link of a freesite never becomes a request to the web.
+`HyphanetNode` starts the official node, a Java program, in a separate process. It follows its state through FCP, the control protocol of the node, and stops it with the program. `HyphanetClient` reads the pages through the HTTP interface of the node, on `127.0.0.1`. A link of a freesite never becomes a request to the web. The user can choose another node.
+
+[networks.md](networks.md) explains the protocols and the workflows of eD2k, Kad, BitTorrent, Hyphanet, Tor and I2P in detail.
 
 `Capsule` contains the clients of Gemini and Gopher. Gemini has no certificate authority: the fingerprint of the first visit is kept, and a change is refused (*trust on first use*). The addresses follow the rule of section 7.3.
 
@@ -1047,6 +1049,7 @@ The dependencies with an effect outside of the program (network, passwords, eD2k
 | `LanguageModel` | One question at a time |
 | `SourceWatcher`, `SystemCheck` | A few threads, during a verification |
 | libtorrent, aMule, Tor, i2pd | Their own threads; they never call the interface |
+| `HyphanetNode` | One thread, which runs the Java process and asks for its state every two seconds |
 
 Rules:
 
@@ -1103,7 +1106,7 @@ The tests found real defects, for example an onion address of Wikidata with a wr
 - **Rights.** The label of a source is an indication and not legal advice.
 - **Domain names.** The registry tells who sold a name and when, not whether the site is honest.
 - **Anonymity.** Tor hides the address of the searches of this program. It does not carry BitTorrent, eD2k and Kad, and does not protect the browser.
-- **Hidden networks.** I2P needs some minutes for its first connection, and few of its sites have a search. Hyphanet needs its own Java program.
+- **Hidden networks.** I2P needs some minutes for its first connection, and few of its sites have a search. Hyphanet needs Java, some minutes for its first connection, and a recent version of its node.
 - **Agents.** They are paid with the account of the user, and an answer can be wrong. The results are pages, never the text of the agent.
 - **Books.** DjVu and the files protected by DRM are not supported.
 - **Dates and sizes.** They are the ones that the source declares.
@@ -1128,6 +1131,7 @@ The tests found real defects, for example an onion address of Wikidata with a wr
 | Source code of this project | MIT |
 | aMule 3.2.0 | GPL, version 2 or later |
 | i2pd 3.0 | BSD, 3 clauses |
+| Node of Hyphanet, build 1507 | GPL, version 2 or later; a separate program |
 | llama.cpp | MIT |
 | wxWidgets 3.2 | wxWindows Library License |
 | Tor | BSD, 3 clauses |

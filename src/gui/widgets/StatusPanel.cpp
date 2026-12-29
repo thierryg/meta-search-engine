@@ -74,7 +74,7 @@ StatusPanel::StatusPanel(Services& services, QWidget* parent) : QWidget(parent),
     connect(&m_services.agentMonitor(), &AgentMonitor::changed, this, &StatusPanel::refresh);
     m_timer.setInterval(2000);
     connect(&m_timer, &QTimer::timeout, this, &StatusPanel::refresh);
-    display({}, {}, {});
+    display({}, {}, {}, {});
     place();
 }
 
@@ -160,15 +160,15 @@ void StatusPanel::refresh()
     if (std::exchange(m_refreshing, true)) {
         return;
     }
-    using State = std::tuple<TorService::State, I2pService::State, Ed2kStatus>;
-    runAsync(this, [this]() -> State { return {m_services.tor().state(), m_services.i2p().state(), m_services.downloads().ed2k().status()}; },
+    using State = std::tuple<TorService::State, I2pService::State, HyphanetNode::State, Ed2kStatus>;
+    runAsync(this, [this]() -> State { return {m_services.tor().state(), m_services.i2p().state(), m_services.hyphanet().state(), m_services.downloads().ed2k().status()}; },
              [this](const State& state) {
                  m_refreshing = false;
                  std::apply([this](const auto&... each) { display(each...); }, state);
              });
 }
 
-void StatusPanel::display(const TorService::State& tor, const I2pService::State& i2p, const Ed2kStatus& ed2k)
+void StatusPanel::display(const TorService::State& tor, const I2pService::State& i2p, const HyphanetNode::State& hyphanet, const Ed2kStatus& ed2k)
 {
     const Settings settings = m_services.settings();
     const QString choose = tr("Choose the sources");
@@ -210,8 +210,15 @@ void StatusPanel::display(const TorService::State& tor, const I2pService::State&
                   : i2pAllowed ? tr("Network: starts with the first search") : tr("Network: not connected")},
                  i2pAllowed ? sources({SourceGroup::I2p}) : Line{Light::Off, step(tr("Search"), tr("not connected"))}},
          i2pAllowed ? choose : tr("Connect"));
-    show(m_hyphanet, {settings.hyphanetEnabled ? sources({SourceGroup::Hyphanet}) : Line{Light::Off, tr("Needs the program Hyphanet")}},
-         settings.hyphanetEnabled ? choose : tr("Connect"));
+    const bool hyphanetAllowed = m_services.isAllowed(SourceGroup::Hyphanet);
+    QList<Line> hyphanetLines;
+    if (m_services.usesHyphanetNode()) {
+        hyphanetLines.append({hyphanet.isReady() ? Light::On : hyphanet.running ? Light::Busy : Light::Off,
+                              hyphanet.isReady() ? tr("Network: connected") : hyphanet.running ? tr("Network: connecting (%1 computers)").arg(hyphanet.peers)
+                              : hyphanetAllowed ? tr("Network: starts with the first search") : tr("Network: not connected")});
+    }
+    hyphanetLines.append(hyphanetAllowed ? sources({SourceGroup::Hyphanet}) : Line{Light::Off, step(tr("Search"), tr("not connected"))});
+    show(m_hyphanet, hyphanetLines, hyphanetAllowed ? choose : tr("Connect"));
     show(m_capsules, {sources({SourceGroup::Capsule})}, choose);
 
     QList<Line> agents;

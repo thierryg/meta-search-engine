@@ -74,7 +74,7 @@ for name in debian fedora gentoo; do
     check "package groups of $name" bash -c '
         source "$1/scripts/lib/common.sh"
         DISTRO_FAMILY="$2" DISTRO_ID="$2" DISTRO_VERSION=1
-        for group in build runtime tests; do
+        for group in build runtime java tests; do
             [[ -n "$(package_list "$group")" ]] || exit 1
         done
         [[ "$(package_list build)" == *torrent*crypto*boost*libevent* ]]' _ "$ROOT" "$name"

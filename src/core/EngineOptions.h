@@ -22,5 +22,7 @@ using NativeOptions = QList<QPair<QString, QString>>;
 [[nodiscard]] QStringList torOptions(const Settings& settings);
 /// Lines "name=value" of the options of i2pd.
 [[nodiscard]] QStringList i2pOptions(const Settings& settings);
+/// Lines "name=value" of the file freenet.ini.
+[[nodiscard]] QStringList hyphanetOptions(const Settings& settings);
 
 } // namespace mse

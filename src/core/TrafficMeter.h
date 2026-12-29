@@ -11,8 +11,8 @@
 
 namespace mse {
 
-enum class Channel { Https, Http, Tor, I2p, Gemini, Gopher, Local, Torrent, Dht, Ed2k };
-constexpr int kChannels = int(Channel::Ed2k) + 1;
+enum class Channel { Https, Http, Tor, I2p, Gemini, Gopher, Local, Torrent, Dht, Ed2k, Hyphanet };
+constexpr int kChannels = int(Channel::Hyphanet) + 1;
 
 [[nodiscard]] QString channelId(Channel channel);
 

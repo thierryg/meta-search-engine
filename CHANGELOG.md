@@ -4,7 +4,7 @@
 
 - Search in plain words, with a language model that runs inside the program (llama.cpp) or with simple rules. The larger models also choose the best results.
 - AI agents as sources: Anthropic, OpenAI, Google, Mistral, Perplexity, local servers such as Ollama, and MCP servers. Keys in the password manager, monthly limit, agreement before the first request. The command `mcp` offers the search to other agents.
-- I2P with the integrated router i2pd, Hyphanet (Freenet) through the node of the user, Gemini and Gopher. Text reader for their pages.
+- I2P with the integrated router i2pd, Hyphanet (Freenet), Gemini and Gopher. Text reader for their pages.
 - Catalogs: 1,174 sources and 3,177 search engines, by subject and language; 13 new audio and video sources and the official channels of 55 broadcasters and publishers.
 - Audio and video pages are downloaded by the separate program generic-video-downloader, when it is installed.
 - Reader of EPUB, MOBI and PDF, and conversion between EPUB, MOBI, PDF, HTML and text.
@@ -13,7 +13,8 @@
 - I2P leaves the network when it is disabled. To enable it again, restart the program.
 - Torrents: the details of a result show its link, with a button that copies it. The page *History* keeps the links found and downloaded, to copy them or to download them again.
 - Kad connects when it is enabled after the eD2k servers, and downloads its first contacts again after a failure.
-- Hyphanet: when its node is not started, the program says so instead of asking for an agreement.
+- Hyphanet: its official node is installed with the program, which starts it, follows its connection and stops it. It needs Java. The node of the user can still be used.
+- New document about the networks: protocols, architecture and workflows.
 - Watcher of the sites and of the lists of servers: availability, certificate, new address, export in CSV, JSON or YAML. A new address is never used without an agreement.
 - Page *Traffic*: data, packets and requests by protocol.
 - Previous searches can be resumed from the home page and from the history.

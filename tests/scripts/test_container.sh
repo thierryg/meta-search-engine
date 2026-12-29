@@ -48,6 +48,8 @@ ok "installation on $DISTRO_NAME"
 for library in tor ed2k i2p llm; do
     [[ -n "$(find /usr/local/lib* -name "libmse-$library.so")" ]]
 done
+[[ -n "$(find /usr/local/lib* -path "*/hyphanet/freenet.jar")" ]]
+java -version >/dev/null 2>&1
 ok "the engines are installed"
 
 CLI=/usr/local/bin/meta-search-engine-cli

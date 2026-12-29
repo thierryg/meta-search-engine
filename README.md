@@ -19,7 +19,7 @@ Meta Search Engine searches many places at once from one Linux window: web searc
 - **eD2k and Kad**, with the engine of [aMule](https://github.com/amule-org/amule): the same search fields, downloads, and synchronization of the server lists from several sites.
 - **Torrents**, with [libtorrent](https://www.libtorrent.org/): free and public domain films, series, animation, documentaries and music by genre, and any Torznab server (Jackett, Prowlarr) with your own accounts.
 - **Onion services**, with [Tor](https://www.torproject.org/): 80 onion sources in 25 subjects, without any leak to the regular DNS, and a text reader for the onion pages.
-- **Other networks**: I2P with the router i2pd, Hyphanet (Freenet) through its own node, Gemini and Gopher.
+- **Other networks**: I2P with the router i2pd, Hyphanet (Freenet) with its official node, which needs Java, Gemini and Gopher.
 - **What works, at a glance**: each start verifies the networks, the agents, the sites and the lists of servers, with a progress bar and the reason of each failure.
 - **Traffic**: received and sent data, packets and requests of each protocol.
 - **Steady bandwidth**: an optional smoothing of the incoming and outgoing traffic, and reduced speeds at chosen hours.
@@ -114,6 +114,7 @@ The details and the limits are in [docs/architecture.md](docs/architecture.md). 
 | Document | Content |
 |---|---|
 | [Architecture](docs/architecture.md) ([PDF](docs/architecture.pdf)) | Components, classes, sequences, patterns, security |
+| [Networks](docs/networks.md) | eD2k, Kad, BitTorrent, Hyphanet, Tor, I2P: protocols and workflows |
 | [Installation](docs/installation.md) | Options, networks, ports, problems |
 | [Sources](docs/sources.md) | Catalogs, format of a source, examples |
 | [Development](docs/development.md) | Build, tests, translations, tools |

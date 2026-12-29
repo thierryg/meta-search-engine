@@ -11,6 +11,7 @@
 #include "core/Downloads.h"
 #include "core/Files.h"
 #include "core/Hyphanet.h"
+#include "core/HyphanetNode.h"
 #include "core/I2pService.h"
 #include "core/LocalModels.h"
 #include "core/SearchEngine.h"
@@ -38,6 +39,7 @@ public:
         std::unique_ptr<LlmBackend> llm;
         std::unique_ptr<I2pBackend> i2p;
         CapsuleTransport capsules;
+        std::unique_ptr<HyphanetBackend> hyphanet{};
     };
 
     /// Uses the real network, engines and password storage.
@@ -108,7 +110,10 @@ public:
     [[nodiscard]] TrafficMeter& traffic() { return m_traffic; }
     /// Reads the counters of the engines. Slow, thread-safe.
     void readTraffic();
-    /// Asks the version of the local node of Hyphanet.
+    [[nodiscard]] HyphanetNode& hyphanet() { return m_hyphanetNode; }
+    /// The node of this program is used, and not one that the user installed.
+    [[nodiscard]] bool usesHyphanetNode() const { return settings().hyphanetIntegrated && m_hyphanetNode.isAvailable(); }
+    /// Waits for the connection of the node of Hyphanet, and gives its name. Slow, thread-safe.
     [[nodiscard]] Result<QString> checkHyphanet(std::stop_token stop = {});
     /// Applies the limits that depend on the hour.
     void applySchedule();
@@ -133,6 +138,7 @@ private:
     TrafficMeter m_traffic;
     TorService m_tor;
     I2pService m_i2p;
+    HyphanetNode m_hyphanetNode;
     std::unique_ptr<HttpClient> m_network;
     std::unique_ptr<SecretStore> m_secrets;
     CachingHttpClient m_http;

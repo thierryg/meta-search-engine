@@ -275,6 +275,12 @@ QStringList torOptions(const Settings& s)
     return lines;
 }
 
+QStringList hyphanetOptions(const Settings& s)
+{
+    return {QStringLiteral("node.outputBandwidthLimit=%1K").arg(s.hyphanetUpload), QStringLiteral("node.storeType=salt-hash"),
+            QStringLiteral("node.storeSize=%1M").arg(s.hyphanetStoreMiB)};
+}
+
 QStringList i2pOptions(const Settings& s)
 {
     QStringList lines;

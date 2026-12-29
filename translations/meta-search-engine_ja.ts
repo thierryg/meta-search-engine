@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>hyphanet.org を開く</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>すべてを Tor 経由にしている間は、Hyphanet を使用できません。</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>Hyphanet ネットワークに接続しますか？</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Hyphanet（旧称 Freenet）のノードはこのプログラムの一部ですが、Java が必要です。他のノードにはこのコンピューターの IP アドレスが見え、要求の内容を推測されることもあります。ノードは他の人のファイルの暗号化された断片を最大 %1 MiB 保存します。最初の接続には数分かかります。フリーサイトの内容は誰も確認していません。</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>Hyphanet (Freenet) の freesite を検索する</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet は別の Java プログラムです。hyphanet.org からインストールして起動してください。このプログラムはそのローカルインターフェースを使います。</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>ローカルノードのアドレス</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>検索で見つかったもの、またはダウンロードしたもの：履歴の「トレント」を参照。履歴と一緒に削除されます。期限はダウンロード済みのものには適用されません。</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Hyphanet のノードはこのプログラムの一部ですが、Java が必要です。必要とする最初の検索で起動します。最初の接続には数分かかります。</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>このプログラムのノードを使用する</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>自分でインストールしたノードを下のアドレスで使用するには、このオプションを無効にします。</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>ネットワーク用のディスク容量</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>ノードはすべてのユーザーのファイルの暗号化された断片を保存します。</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>.i2p サイトのための、もう 1 つの秘匿ネットワークです。そのルーターはこのプログラムの一部です。</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>匿名で公開するためのネットワークです (旧称 Freenet)。このコンピューターに Hyphanet プログラムが必要です。</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>広告もトラッカーもない、2 つの小さなテキストネットワークです。プログラムがページを読み込みます。</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>サイトの証明書が無効です</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>匿名で公開するためのネットワークで、旧称は Freenet です。ノードはこのプログラムの一部ですが、Java が必要です。</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>ネットワーク: 接続中 (コンピューター %1 台)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>Hyphanet プログラムが必要</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

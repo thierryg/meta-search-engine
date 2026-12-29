@@ -62,7 +62,7 @@ QString Texts::explanation(SourceGroup group)
     case SourceGroup::Emule: return tr("One network for both steps: the program searches and downloads on eD2k and Kad, like eMule and aMule.");
     case SourceGroup::Onion: return tr("Search engines and sites of the dark web. The program reads them through Tor, which is a part of it.");
     case SourceGroup::I2p: return tr("Another hidden network, for the sites .i2p. Its router is a part of this program.");
-    case SourceGroup::Hyphanet: return tr("A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.");
+    case SourceGroup::Hyphanet: return tr("A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.");
     case SourceGroup::Capsule: return tr("Two small networks of text, without advertising or trackers. The program reads their pages.");
     case SourceGroup::Ai: return tr("Artificial intelligences and MCP servers that search the web. They receive the text of the searches.");
     }
@@ -231,6 +231,7 @@ QString Texts::channel(Channel channel)
     case Channel::Torrent: return QStringLiteral("BitTorrent");
     case Channel::Dht: return tr("BitTorrent, search of peers (DHT)");
     case Channel::Ed2k: return tr("eD2k and Kad, files");
+    case Channel::Hyphanet: return QStringLiteral("Hyphanet");
     }
     return {};
 }

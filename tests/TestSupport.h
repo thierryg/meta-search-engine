@@ -235,6 +235,43 @@ public:
     std::shared_ptr<Shared> shared = std::make_shared<Shared>();
 };
 
+/// Node of Hyphanet that connects to nothing.
+class FakeHyphanet : public HyphanetBackend
+{
+public:
+    struct Shared
+    {
+        QMutex mutex;
+        Status started;
+        State state;
+        QByteArray configuration;
+        int starts{0};
+        std::atomic<int> stops{0};
+    };
+
+    Status start(const QString& directory, quint16) override
+    {
+        const QMutexLocker lock(&shared->mutex);
+        shared->configuration = readFile(directory + QStringLiteral("/freenet.ini")).value_or(QByteArray());
+        shared->state.running = bool(shared->started);
+        ++shared->starts;
+        return shared->started;
+    }
+    State state() override
+    {
+        const QMutexLocker lock(&shared->mutex);
+        return shared->state;
+    }
+    void stop() override
+    {
+        const QMutexLocker lock(&shared->mutex);
+        shared->state.running = false;
+        ++shared->stops;
+    }
+
+    std::shared_ptr<Shared> shared = std::make_shared<Shared>();
+};
+
 class FakeLlm : public LlmBackend
 {
 public:

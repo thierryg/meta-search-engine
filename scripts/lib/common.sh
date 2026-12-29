@@ -209,7 +209,7 @@ print_detection() {
 
 # ---- Packages ---------------------------------------------------------------
 
-# package_list GROUP: prints the packages of a group (build, runtime or tests),
+# package_list GROUP: prints the packages of a group (build, runtime, java or tests),
 # one per line. "a|b" accepts any of the names that is already installed, "a>b" always
 # prefers the first name that the distribution has.
 package_list() {
@@ -221,6 +221,7 @@ package_list() {
             libtorrent-rasterbar-dev libcrypto++-dev libboost-dev libboost-filesystem-dev libboost-program-options-dev \
             libevent-dev libssl-dev qt6-pdf-dev make patch ;;
         debian:runtime) echo ca-certificates xdg-utils "qt6-svg-plugins|libqt6svg6" qt6-translations-l10n ;;
+        debian:java) echo "default-jre-headless|openjdk-21-jre-headless|openjdk-17-jre-headless" ;;
         debian:tests) echo "libgtest-dev" "libgmock-dev" python3 ;;
 
         fedora:build)
@@ -230,6 +231,7 @@ package_list() {
                 qt6-qttools-devel libcurl-devel zlib-devel sqlite-devel libsecret-devel \
                 rb_libtorrent-devel cryptopp-devel boost-devel libevent-devel openssl-devel qt6-qtpdf-devel ;;
         fedora:runtime) echo ca-certificates xdg-utils qt6-qtsvg qt6-qttranslations ;;
+        fedora:java) echo "java-latest-openjdk-headless|java-25-openjdk-headless|java-21-openjdk-headless|java-17-openjdk-headless" ;;
         fedora:tests) echo gtest-devel gmock-devel python3 ;;
 
         gentoo:build) echo "dev-build/cmake|dev-util/cmake" "dev-build/ninja|dev-util/ninja" \
@@ -237,6 +239,7 @@ package_list() {
             "virtual/zlib|sys-libs/zlib" dev-db/sqlite app-crypt/libsecret \
             net-libs/libtorrent-rasterbar dev-libs/crypto++ dev-libs/boost dev-libs/libevent dev-libs/openssl ;;
         gentoo:runtime) echo app-misc/ca-certificates x11-misc/xdg-utils dev-qt/qttranslations:6 ;;
+        gentoo:java) echo virtual/jre ;;
         gentoo:tests) echo dev-cpp/gtest dev-lang/python ;;
     esac | tr ' ' '\n' | sed '/^$/d'
 }

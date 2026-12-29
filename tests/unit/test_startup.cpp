@@ -140,9 +140,12 @@ protected:
         i2p = router->shared;
         i2p->state.ready = true;
         i2p->state.routers = 321;
+        auto node = std::make_unique<FakeHyphanet>();
+        hyphanet = node->shared;
         services = std::make_unique<Services>(paths(), Services::Dependencies{std::move(client), std::make_unique<MemorySecretStore>(), std::move(engine),
-                                                                              std::make_unique<FakeTor>(), nullptr, std::move(router), {}});
+                                                                              std::make_unique<FakeTor>(), nullptr, std::move(router), {}, std::move(node)});
         services->i2p().setPatience(300ms);
+        services->hyphanet().setPatience(300ms);
         check = std::make_unique<SystemCheck>(*services);
         check->setPatience(1s);
     }
@@ -175,6 +178,7 @@ protected:
     std::shared_ptr<StubHttpClient::State> http;
     std::shared_ptr<FakeEd2k::State> ed2k;
     std::shared_ptr<FakeI2p::Shared> i2p;
+    std::shared_ptr<FakeHyphanet::Shared> hyphanet;
     std::unique_ptr<Services> services;
     std::unique_ptr<SystemCheck> check;
 };
@@ -229,6 +233,30 @@ TEST_F(SystemCheckTest, ReportsWhatDoesNotWork)
     EXPECT_EQ(sites.state, State::Failed);
     EXPECT_EQ(sites.problems.size(), sites.total);
     EXPECT_GT(sites.total, 0);
+}
+
+TEST_F(SystemCheckTest, FollowsTheIntegratedNodeOfHyphanet)
+{
+    EXPECT_EQ(hyphanet->starts, 0);
+    change([](Settings& s) { s.hyphanetEnabled = true; });
+    hyphanet->state.peers = 4;
+    {
+        const QMutexLocker lock(&http->mutex);
+        http->answers[QStringLiteral("http://127.0.0.1:")].body = "<title>Hyphanet</title>";
+        http->answers[QStringLiteral("http://127.0.0.1:")].status = 200;
+    }
+    run();
+    EXPECT_EQ(item(Subject::Hyphanet).state, State::Ok);
+    EXPECT_EQ(hyphanet->starts, 1);
+    {
+        const QMutexLocker lock(&hyphanet->mutex);
+        hyphanet->state.peers = 0;
+    }
+    check->refresh();
+    EXPECT_EQ(item(Subject::Hyphanet).state, State::Failed);
+    change([](Settings& s) { s.torForEverything = true; }); // The node would show the address of the computer.
+    EXPECT_FALSE(services->isAllowed(SourceGroup::Hyphanet));
+    EXPECT_TRUE(QTest::qWaitFor([&] { return hyphanet->stops == 1; }, 20000));
 }
 
 TEST_F(SystemCheckTest, CanBeInterrupted)

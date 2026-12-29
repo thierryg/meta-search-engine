@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>Apri hyphanet.org</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>Hyphanet non può essere usato finché tutto deve passare per Tor.</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>Connettersi alla rete Hyphanet?</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Il nodo di Hyphanet, prima chiamato Freenet, fa parte di questo programma, ma ha bisogno di Java. Gli altri nodi vedono l’indirizzo IP di questo computer e a volte possono indovinare che cosa chiede. Il nodo conserva fino a %1 MiB di frammenti cifrati dei file degli altri. La prima connessione richiede alcuni minuti. Nessuno verifica il contenuto dei freesite.</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>Cerca nei freesite di Hyphanet (Freenet)</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet è un programma Java separato: installalo da hyphanet.org e avvialo. Questo programma usa poi la sua interfaccia locale.</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>Indirizzo del nodo locale</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>Trovati dalle ricerche o scaricati: vedi Cronologia, Torrent. Vengono eliminati con la cronologia; il limite di età risparmia quelli scaricati.</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Il nodo di Hyphanet fa parte di questo programma, ma ha bisogno di Java. Si avvia con la prima ricerca che lo richiede. La prima connessione richiede alcuni minuti.</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>Usa il nodo di questo programma</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>Disattivare questa opzione per usare un nodo installato personalmente, all’indirizzo qui sotto.</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>Spazio su disco per la rete</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>Il nodo conserva frammenti cifrati dei file di tutti gli utenti.</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>Un'altra rete nascosta, per i siti .i2p. Il suo router fa parte di questo programma.</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>Una rete di pubblicazione anonima, un tempo chiamata Freenet. Richiede il programma Hyphanet su questo computer.</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>Due piccole reti di testo, senza pubblicità né tracciamento. Il programma ne legge le pagine.</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>Il certificato del sito non è valido</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>Una rete di pubblicazione anonima, prima chiamata Freenet. Il suo nodo fa parte di questo programma, ma ha bisogno di Java.</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>Rete: connessione (%1 computer)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>Richiede il programma Hyphanet</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

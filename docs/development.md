@@ -38,6 +38,7 @@ make help       # the others
 | `MSE_WITH_ED2K` | Engine of aMule. `OFF` gives a program without GPL code |
 | `MSE_WITH_TOR` | Integrated Tor |
 | `MSE_WITH_I2P` | Integrated I2P router |
+| `MSE_WITH_HYPHANET` | Installation of the node of Hyphanet, which needs Java when it runs |
 | `MSE_WITH_LLM` | Local language models (llama.cpp) |
 | `MSE_LLM_NATIVE` | Uses every instruction of this processor. Use `OFF` for a package that other computers install |
 | `MSE_ARCHIVES` | Directory with the archives of the engines, for a build without network |
@@ -78,7 +79,7 @@ The public eD2k, Kad and BitTorrent networks are not used by the tests, because 
 tests/scripts/test_networks.sh build/src/meta-search-engine-cli
 ```
 
-This script connects to Tor, eD2k, Kad, I2P, Hyphanet, the agents without a key, Gemini, Gopher, the libraries and the lists of servers, all at the same time, with a temporary profile. It takes from one to three minutes. **The peer-to-peer networks see the address of the computer.** Hyphanet is skipped without a node.
+This script connects to Tor, eD2k, Kad, I2P, Hyphanet, the agents without a key, Gemini, Gopher, the libraries and the lists of servers, all at the same time, with a temporary profile. It takes from one to three minutes. **The peer-to-peer networks see the address of the computer.** Hyphanet is skipped without Java or without its node.
 
 ### Installation in a container
 

@@ -13,7 +13,7 @@ constexpr qsizetype kMaxJournal = 1000;
 
 QString channelId(Channel channel)
 {
-    static const std::array<const char*, kChannels> names{"https", "http", "tor", "i2p", "gemini", "gopher", "local", "torrent", "dht", "ed2k"};
+    static const std::array<const char*, kChannels> names{"https", "http", "tor", "i2p", "gemini", "gopher", "local", "torrent", "dht", "ed2k", "hyphanet"};
     return QLatin1String(names[size_t(channel)]);
 }
 

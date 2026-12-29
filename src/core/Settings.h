@@ -110,6 +110,9 @@ struct Settings
     QStringList i2pExtra;
     // Hyphanet
     bool hyphanetEnabled{false};
+    bool hyphanetIntegrated{true}; ///< Uses the node of this program instead of `hyphanetUrl`.
+    int hyphanetUpload{64};
+    int hyphanetStoreMiB{512};
     QString hyphanetUrl{QStringLiteral("http://127.0.0.1:8888")};
     int hyphanetMinutes{3};
     int hyphanetMaxMiB{4};

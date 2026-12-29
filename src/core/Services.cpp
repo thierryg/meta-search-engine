@@ -26,6 +26,8 @@ Services::Services(const Paths& paths, Dependencies dependencies)
     : m_paths(paths), m_realEngines(!dependencies.http), m_settings(Settings::load(paths.config)),
       m_tor(orElse(std::move(dependencies.tor), createTorBackend, m_realEngines), paths.data + QStringLiteral("/tor"), [this] { return torOptions(settings()); }),
       m_i2p(orElse(std::move(dependencies.i2p), createI2pBackend, m_realEngines), paths.data + QStringLiteral("/i2p"), [this] { return i2pOptions(settings()); }),
+      m_hyphanetNode(orElse(std::move(dependencies.hyphanet), createHyphanetBackend, m_realEngines), paths.data + QStringLiteral("/hyphanet"),
+                     [this] { return hyphanetOptions(settings()); }),
       m_network(dependencies.http ? std::move(dependencies.http)
                                   : std::make_unique<CurlHttpClient>([this] { return settings().networkOptions(); },
                                                                      [this](const std::stop_token& stop) { return m_tor.port(stop); },
@@ -52,6 +54,15 @@ Services::Services(const Paths& paths, Dependencies dependencies)
       m_hyphanet(m_http, [this] {
           const Settings s = settings();
           return HyphanetOptions{s.hyphanetEnabled, QUrl(s.hyphanetUrl), std::chrono::minutes(s.hyphanetMinutes), s.hyphanetMaxMiB};
+      }, [this](const std::stop_token& stop) -> Result<QUrl> {
+          if (!usesHyphanetNode()) {
+              return QUrl(settings().hyphanetUrl);
+          }
+          if (settings().torForEverything) {
+              return fail(ErrorCode::Blocked, QStringLiteral("Hyphanet cannot be used while everything must go through Tor"));
+          }
+          const auto port = m_hyphanetNode.port(stop);
+          return port ? Result<QUrl>(QUrl(QStringLiteral("http://127.0.0.1:%1").arg(*port))) : std::unexpected(port.error());
       }),
       m_models(orElse(std::move(dependencies.llm), createLlmBackend, m_realEngines), *m_network, paths.data + QStringLiteral("/models")),
       m_factory(m_sessions, m_downloads->ed2k(), &m_agents, &m_capsules, &m_hyphanet), m_sources(paths.config, paths.data),
@@ -129,6 +140,9 @@ void Services::apply()
     if (!s.i2pEnabled || s.torForEverything) {
         m_i2p.pause();
     }
+    if (!isAllowed(SourceGroup::Hyphanet) || !s.hyphanetIntegrated) {
+        m_hyphanetNode.pause();
+    }
     m_tor.applyOptions();
     m_reduced = isReduced(s, QDateTime::currentDateTime());
     m_downloads->setSmoothing({s.smoothDownload, qint64{s.smoothDownloadSpeed} * 1024, s.smoothReaction},
@@ -158,6 +172,8 @@ void Services::readTraffic()
     m_traffic.set(Channel::Dht, {torrents.searchReceived, torrents.searchSent, torrents.searchPacketsIn, torrents.searchPacketsOut, 0, true});
     const auto ed2k = m_downloads->ed2k().status();
     m_traffic.set(Channel::Ed2k, {.received = ed2k.received, .sent = ed2k.sent});
+    const auto hyphanet = m_hyphanetNode.state();
+    m_traffic.set(Channel::Hyphanet, {.received = hyphanet.received, .sent = hyphanet.sent});
 }
 
 Result<QString> Services::checkHyphanet(std::stop_token stop)
@@ -173,7 +189,7 @@ QList<Source> Services::sourcesFor(const SearchQuery& query) const
         const bool available = (source.kind != SourceKind::Ed2k || (s.ed2kEnabled && !s.torForEverything)) &&
                                (source.kind != SourceKind::Agent || (abilitiesOf(source).search && (s.agentsEnabled || source.isLocal()))) &&
                                (!source.isOnion() || s.torEnabled) && (!source.isI2p() || (s.i2pEnabled && !s.torForEverything)) &&
-                               (source.kind != SourceKind::Hyphanet || s.hyphanetEnabled) &&
+                               (source.kind != SourceKind::Hyphanet || isAllowed(SourceGroup::Hyphanet)) &&
                                (source.kind != SourceKind::Link || s.showLinks) &&
                                (source.rights != QLatin1String("unverified") || !s.hideUnverified);
         // The choice of a subject is an explicit request for its sources.
@@ -193,7 +209,7 @@ bool Services::isAllowed(SourceGroup group) const
     case SourceGroup::Emule: return s.ed2kEnabled && !s.torForEverything;
     case SourceGroup::Onion: return s.torEnabled;
     case SourceGroup::I2p: return s.i2pEnabled && !s.torForEverything;
-    case SourceGroup::Hyphanet: return s.hyphanetEnabled;
+    case SourceGroup::Hyphanet: return s.hyphanetEnabled && !(s.torForEverything && usesHyphanetNode());
     case SourceGroup::Ai: return s.agentsEnabled;
     default: return true;
     }
@@ -414,6 +430,7 @@ void Services::close()
     m_downloads->close();
     m_tor.close();
     m_i2p.close();
+    m_hyphanetNode.close();
 }
 
 Result<QString> Services::checkTor(std::stop_token stop)

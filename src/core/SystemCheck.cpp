@@ -169,7 +169,7 @@ void SystemCheck::verify(Subject subject, int index)
         run(Item{.subject = subject},
             connection([this, status](const std::stop_token& stop) { return status(m_services.i2p().port(stop)); },
                        [this](Item& item) { item.done = m_services.i2p().state().routers; }), index);
-    } else if (subject == Subject::Hyphanet && settings.hyphanetEnabled) {
+    } else if (subject == Subject::Hyphanet && m_services.isAllowed(SourceGroup::Hyphanet)) {
         run(Item{.subject = subject}, [this, fail](Item item, const Publish& publish, const std::stop_token& stop) {
             const auto version = m_services.checkHyphanet(stop);
             item.state = State::Ok;
@@ -236,6 +236,8 @@ void SystemCheck::refresh()
             const auto i2p = m_services.i2p().state();
             connected = i2p.ready;
             now.done = i2p.routers;
+        } else if (item.subject == Subject::Hyphanet && m_services.usesHyphanetNode()) {
+            connected = m_services.hyphanet().state().isReady();
         } else {
             continue;
         }

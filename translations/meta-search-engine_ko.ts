@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>hyphanet.org 열기</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>모든 것이 Tor를 거쳐야 하는 동안에는 Hyphanet을 사용할 수 없습니다.</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>Hyphanet 네트워크에 연결할까요?</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Hyphanet(이전 이름 Freenet)의 노드는 이 프로그램의 일부이지만 Java가 필요합니다. 다른 노드는 이 컴퓨터의 IP 주소를 볼 수 있고, 무엇을 요청하는지 때때로 추측할 수 있습니다. 노드는 다른 사람 파일의 암호화된 조각을 최대 %1 MiB까지 저장합니다. 첫 연결에는 몇 분이 걸립니다. 프리사이트의 내용은 아무도 확인하지 않습니다.</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>Hyphanet (Freenet)의 freesite 검색</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet은 별도의 Java 프로그램입니다. hyphanet.org에서 설치하고 시작하세요. 그러면 이 프로그램이 해당 로컬 인터페이스를 사용합니다.</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>로컬 노드 주소</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>검색에서 찾았거나 다운로드한 링크: 기록의 토렌트를 참조하세요. 기록과 함께 삭제되며, 기간 제한은 다운로드한 링크에 적용되지 않습니다.</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Hyphanet의 노드는 이 프로그램의 일부이지만 Java가 필요합니다. 노드가 필요한 첫 검색과 함께 시작됩니다. 첫 연결에는 몇 분이 걸립니다.</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>이 프로그램의 노드 사용</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>직접 설치한 노드를 아래 주소에서 사용하려면 이 옵션을 끄세요.</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>네트워크용 디스크 공간</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>노드는 모든 사용자 파일의 암호화된 조각을 보관합니다.</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>.i2p 사이트를 위한 또 다른 숨겨진 네트워크입니다. 라우터는 이 프로그램의 일부입니다.</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>익명 게시 네트워크로, 이전 이름은 Freenet입니다. 이 컴퓨터에 Hyphanet 프로그램이 필요합니다.</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>광고와 추적기가 없는 두 개의 작은 텍스트 네트워크입니다. 프로그램이 페이지를 읽습니다.</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>사이트의 인증서가 올바르지 않습니다</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>익명 게시 네트워크로, 이전 이름은 Freenet입니다. 노드는 이 프로그램의 일부이지만 Java가 필요합니다.</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>네트워크: 연결 중 (컴퓨터 %1대)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>Hyphanet 프로그램 필요</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

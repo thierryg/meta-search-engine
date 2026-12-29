@@ -71,6 +71,18 @@
             <source>Open hyphanet.org</source>
             <translation>開啟 hyphanet.org</translation>
         </message>
+        <message>
+            <source>Hyphanet cannot be used while everything must go through Tor.</source>
+            <translation>當所有流量都必須經過 Tor 時，無法使用 Hyphanet。</translation>
+        </message>
+        <message>
+            <source>Connect to the Hyphanet network?</source>
+            <translation>要連線到 Hyphanet 網路嗎？</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet, named Freenet before, is a part of this program, but it needs Java. The other nodes see the IP address of this computer, and can sometimes guess what it asks. The node stores up to %1 MiB of encrypted pieces of the files of the others. The first connection takes some minutes. Nobody verifies the content of the freesites.</source>
+            <translation>Hyphanet（舊稱 Freenet）的節點是本程式的一部分，但需要 Java。其他節點會看到這台電腦的 IP 位址，有時也能猜出它請求的內容。節點最多儲存 %1 MiB 其他人檔案的加密片段。首次連線需要幾分鐘。沒有人會查核 freesite 的內容。</translation>
+        </message>
     </context>
     <context>
         <name>Settings</name>
@@ -1127,10 +1139,6 @@
             <translation>搜尋 Hyphanet (Freenet) 的 freesite</translation>
         </message>
         <message>
-            <source>Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.</source>
-            <translation>Hyphanet 是獨立的 Java 程式：請從 hyphanet.org 安裝並啟動。本程式隨後會使用其本機介面。</translation>
-        </message>
-        <message>
             <source>Address of the local node</source>
             <translation>本機節點的位址</translation>
         </message>
@@ -1261,6 +1269,26 @@
         <message>
             <source>Found by the searches or downloaded: see History, Torrents. They are deleted with the history; the age limit spares the downloaded ones.</source>
             <translation>由搜尋找到或已下載：請見「歷史記錄」的「種子」。它們會隨歷史記錄一併刪除；期限不影響已下載的項目。</translation>
+        </message>
+        <message>
+            <source>The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.</source>
+            <translation>Hyphanet 的節點是本程式的一部分，但需要 Java。它會在第一次需要它的搜尋時啟動。首次連線需要幾分鐘。</translation>
+        </message>
+        <message>
+            <source>Use the node of this program</source>
+            <translation>使用本程式的節點</translation>
+        </message>
+        <message>
+            <source>Disable this option to use a node that you installed yourself, at the address below.</source>
+            <translation>停用此選項，即可在下方位址使用您自行安裝的節點。</translation>
+        </message>
+        <message>
+            <source>Disk space for the network</source>
+            <translation>供網路使用的磁碟空間</translation>
+        </message>
+        <message>
+            <source>The node keeps encrypted pieces of the files of all the users.</source>
+            <translation>節點會保存所有使用者檔案的加密片段。</translation>
         </message>
     </context>
     <context>
@@ -1694,10 +1722,6 @@
             <translation>另一個隱藏網路，用於 .i2p 網站。其路由器是本程式的一部分。</translation>
         </message>
         <message>
-            <source>A network of anonymous publication, named Freenet before. It needs the program Hyphanet on this computer.</source>
-            <translation>匿名發布網路，舊稱 Freenet。這台電腦上需要有 Hyphanet 程式。</translation>
-        </message>
-        <message>
             <source>Two small networks of text, without advertising or trackers. The program reads their pages.</source>
             <translation>兩個小型文字網路，沒有廣告或追蹤器。程式會讀取其頁面。</translation>
         </message>
@@ -1796,6 +1820,10 @@
         <message>
             <source>The certificate of the site is not valid</source>
             <translation>網站的憑證無效</translation>
+        </message>
+        <message>
+            <source>A network of anonymous publication, named Freenet before. Its node is a part of this program, but it needs Java.</source>
+            <translation>匿名發布的網路，舊稱 Freenet。其節點是本程式的一部分，但需要 Java。</translation>
         </message>
     </context>
     <context>
@@ -3440,10 +3468,6 @@
         <message>
             <source>Network: connecting (%1 computers)</source>
             <translation>網路：連線中 (%1 台電腦)</translation>
-        </message>
-        <message>
-            <source>Needs the program Hyphanet</source>
-            <translation>需要 Hyphanet 程式</translation>
         </message>
         <message>
             <source>No agent is chosen</source>

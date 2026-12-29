@@ -3,6 +3,7 @@
 #include "core/Bandwidth.h"
 #include "core/Capsule.h"
 #include "core/EngineOptions.h"
+#include "core/FcpClient.h"
 #include "core/Hyphanet.h"
 #include "TestSupport.h"
 
@@ -235,6 +236,271 @@ TEST_F(HyphanetTest, RefusesWhatIsNotSafe)
     options.enabled = false;
     EXPECT_EQ(client.version().error().code, ErrorCode::Unavailable);
 }
+
+TEST_F(HyphanetTest, AsksTheIntegratedNodeForItsAddress)
+{
+    Result<QUrl> node = QUrl(QStringLiteral("http://127.0.0.1:4321"));
+    HyphanetClient integrated(http, [this] { return options; }, [&](const std::stop_token&) { return node; });
+    http.answer("http://127.0.0.1:4321/", "<title>Hyphanet</title>");
+    EXPECT_EQ(integrated.version().value_or(QString()), QStringLiteral("Hyphanet"));
+    node = fail(ErrorCode::Timeout, QStringLiteral("late"));
+    EXPECT_EQ(integrated.version().error().code, ErrorCode::Timeout);
+    options.enabled = false; // The node must not start.
+    EXPECT_EQ(integrated.version().error().code, ErrorCode::Unavailable);
+}
+
+TEST(FcpMessageTest, ReadsWhatTheNodeSendsInPieces)
+{
+    QByteArray buffer = "NodeHello\nVersion=Fred,0.7\nEmpty=\nEndMes";
+    auto message = FcpMessage::take(buffer);
+    ASSERT_TRUE(message);
+    EXPECT_TRUE(message->name.isEmpty()); // Not complete: nothing is lost.
+    buffer += "sage\n\nAllData\nDataLength=5\nData\na\nb=cPeer\n";
+    message = FcpMessage::take(buffer);
+    EXPECT_EQ(message->name, "NodeHello");
+    EXPECT_EQ(message->fields.value("Version"), "Fred,0.7");
+    EXPECT_TRUE(message->fields.contains("Empty"));
+    message = FcpMessage::take(buffer);
+    EXPECT_EQ(message->name, "AllData");
+    EXPECT_EQ(message->data, "a\nb=c");
+    EXPECT_EQ(buffer, "Peer\n");
+}
+
+TEST(FcpMessageTest, RefusesWhatIsNotFcp)
+{
+    for (QByteArray buffer : {QByteArray("HTTP/1.1 200 OK\n<html>\n"), QByteArray("A\nDataLength=-1\nData\n"), QByteArray("A\nDataLength=99999999999\nData\n"), QByteArray(300000, 'x')}) {
+        EXPECT_EQ(FcpMessage::take(buffer).error().code, ErrorCode::Format);
+    }
+}
+
+/// Node that only speaks FCP, for one client at a time.
+class FcpServer
+{
+public:
+    explicit FcpServer(QByteArray peers, quint16 port = 0) : m_peers(std::move(peers))
+    {
+        m_socket = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+        const int reuse = 1;
+        ::setsockopt(m_socket, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof reuse);
+        sockaddr_in address{};
+        address.sin_family = AF_INET;
+        address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+        address.sin_port = htons(port);
+        socklen_t length = sizeof address;
+        if (::bind(m_socket, reinterpret_cast<sockaddr*>(&address), length) != 0 || ::listen(m_socket, 4) != 0 ||
+            ::getsockname(m_socket, reinterpret_cast<sockaddr*>(&address), &length) != 0) {
+            qFatal("The test node cannot start");
+        }
+        m_port = ntohs(address.sin_port);
+        m_thread = std::jthread([this](const std::stop_token& stop) { serve(stop); });
+    }
+    ~FcpServer()
+    {
+        m_thread.request_stop();
+        m_thread.join();
+        ::close(m_socket);
+    }
+    [[nodiscard]] quint16 port() const { return m_port; }
+
+private:
+    void serve(const std::stop_token& stop)
+    {
+        int client = -1;
+        QByteArray buffer;
+        while (!stop.stop_requested()) {
+            pollfd waiting{client < 0 ? m_socket : client, POLLIN, 0};
+            if (::poll(&waiting, 1, 20) <= 0) {
+                continue;
+            }
+            if (client < 0) {
+                client = ::accept(m_socket, nullptr, nullptr);
+                continue;
+            }
+            char bytes[4096];
+            const auto count = ::recv(client, bytes, sizeof bytes, 0);
+            if (count <= 0) {
+                ::close(std::exchange(client, -1));
+                buffer.clear();
+                continue;
+            }
+            buffer.append(bytes, qsizetype(count));
+            while (true) {
+                const auto message = FcpMessage::take(buffer);
+                if (!message || message->name.isEmpty()) {
+                    break;
+                }
+                const QByteArray answer = message->name == "ClientHello" ? "NodeHello\nVersion=Fred,1507\nEndMessage\n"
+                                          : message->name == "ListPeers" ? m_peers + "EndListPeers\nEndMessage\n"
+                                          : message->name == "GetNode" ? QByteArray("NodeData\nvolatile.totalInputBytes=700\nvolatile.totalOutputBytes=30\nEndMessage\n")
+                                                                       : QByteArray("ProtocolError\nCodeDescription=unknown\nEndMessage\n");
+                static_cast<void>(::send(client, answer.constData(), size_t(answer.size()), MSG_NOSIGNAL));
+            }
+        }
+        if (client >= 0) {
+            ::close(client);
+        }
+    }
+
+    QByteArray m_peers;
+    int m_socket{-1};
+    quint16 m_port{0};
+    std::jthread m_thread;
+};
+
+constexpr char kPeers[] = "Peer\nseed=true\nvolatile.status=CONNECTED\nEndMessage\n"
+                          "Peer\nseed=false\nvolatile.status=CONNECTED\nEndMessage\n"
+                          "Peer\nseed=false\nvolatile.status=BACKED OFF\nEndMessage\n"
+                          "Peer\nseed=false\nvolatile.status=DISCONNECTED\nEndMessage\n";
+
+TEST(FcpClientTest, CountsTheNodesThatCarryRequests)
+{
+    FcpServer node(kPeers);
+    FcpClient client;
+    const auto version = client.open(node.port());
+    ASSERT_TRUE(version) << errorOf(version);
+    EXPECT_EQ(*version, QStringLiteral("Fred,1507"));
+    for (int i = 0; i < 2; ++i) { // The same connection is used again.
+        const auto state = client.state();
+        ASSERT_TRUE(state) << errorOf(state);
+        EXPECT_EQ(state->peers, 2);
+        EXPECT_EQ(state->received, 700u);
+        EXPECT_EQ(state->sent, 30u);
+    }
+}
+
+TEST(FcpClientTest, DoesNotWaitForever)
+{
+    quint16 closed = 0;
+    {
+        FcpServer node("");
+        closed = node.port();
+    }
+    FcpClient client(300ms);
+    EXPECT_EQ(client.open(closed).error().code, ErrorCode::Unavailable);
+    EXPECT_FALSE(client.isOpen());
+    LocalServer silent([](const QByteArray&) { return QByteArray(); }); // Waits for a request of HTTP.
+    EXPECT_EQ(client.open(quint16(silent.port())).error().code, ErrorCode::Timeout);
+    EXPECT_FALSE(client.isOpen());
+    std::stop_source stop;
+    stop.request_stop();
+    EXPECT_EQ(client.open(quint16(silent.port()), stop.get_token()).error().code, ErrorCode::Cancelled);
+}
+
+TEST(HyphanetNodeTest, TheNodeKeepsItsIdentityInTheConfiguration)
+{
+    const auto text = mergeNodeConfiguration("node.listenPort=1234\nfproxy.port=1\nnode.name=a=b\nEnd\n", {QStringLiteral("fproxy.port=8888")});
+    EXPECT_EQ(text, "fproxy.port=8888\nnode.listenPort=1234\nnode.name=a=b\nEnd\n");
+}
+
+class HyphanetServiceTest : public DirectoryTest
+{
+protected:
+    void SetUp() override
+    {
+        auto backend = std::make_unique<FakeHyphanet>();
+        node = backend->shared;
+        service = std::make_unique<HyphanetNode>(std::move(backend), at(QStringLiteral("hyphanet")), [] { return hyphanetOptions({}); });
+        service->setPatience(300ms);
+    }
+    std::shared_ptr<FakeHyphanet::Shared> node;
+    std::unique_ptr<HyphanetNode> service;
+};
+
+TEST_F(HyphanetServiceTest, OnlyOpensLocalPortsAndWaitsForTheOthers)
+{
+    const auto late = service->port();
+    ASSERT_FALSE(late);
+    EXPECT_EQ(late.error().code, ErrorCode::Timeout);
+    {
+        const QMutexLocker lock(&node->mutex);
+        node->state.peers = 3;
+    }
+    const auto port = service->port();
+    ASSERT_TRUE(port) << errorOf(port);
+    EXPECT_EQ(node->starts, 1);
+    EXPECT_TRUE(node->configuration.contains("\nfproxy.port=" + QByteArray::number(*port) + '\n')) << node->configuration.constData();
+    EXPECT_TRUE(node->configuration.contains("\nfproxy.bindTo=127.0.0.1\n"));
+    EXPECT_TRUE(node->configuration.contains("\nfcp.bindTo=127.0.0.1\n"));
+    EXPECT_TRUE(node->configuration.contains("node.storeSize=512M\n"));
+}
+
+TEST_F(HyphanetServiceTest, StartsAgainAfterAPauseOrAFailure)
+{
+    node->state.peers = 1;
+    ASSERT_TRUE(service->port());
+    service->pause();
+    QElapsedTimer timer;
+    timer.start();
+    while (node->stops == 0 && timer.elapsed() < 20000) {
+        QThread::msleep(5);
+    }
+    ASSERT_TRUE(service->port()); // Unlike I2P, without a restart of the program.
+    EXPECT_EQ(node->starts, 2);
+    {
+        const QMutexLocker lock(&node->mutex);
+        node->state.running = false; // The process stopped alone.
+    }
+    ASSERT_TRUE(service->port());
+    EXPECT_EQ(node->starts, 3);
+    HyphanetNode second(std::make_unique<FakeHyphanet>(), at(QStringLiteral("hyphanet")));
+    EXPECT_EQ(second.start().error().code, ErrorCode::Unavailable); // One node for each folder.
+    service->close();
+    EXPECT_EQ(service->port().error().code, ErrorCode::Cancelled);
+}
+
+TEST_F(HyphanetServiceTest, WithoutTheEngineTheErrorIsClear)
+{
+    HyphanetNode none(nullptr, at(QStringLiteral("none")));
+    EXPECT_FALSE(none.isAvailable());
+    EXPECT_EQ(none.port().error().code, ErrorCode::Unavailable);
+    EXPECT_FALSE(none.state().running);
+}
+
+#ifdef MSE_WITH_HYPHANET
+/// The real process, with a program named "java" that only waits: nothing joins the network.
+TEST_F(HyphanetServiceTest, StartsWatchesAndStopsTheProcess)
+{
+    const auto script = [this](const QByteArray& text) {
+        ASSERT_TRUE(QDir().mkpath(at(QStringLiteral("bin"))));
+        QFile file(at(QStringLiteral("bin/java")));
+        ASSERT_TRUE(file.open(QIODevice::WriteOnly));
+        file.write("#!/bin/sh\n" + text);
+        file.close();
+        ASSERT_TRUE(file.setPermissions(QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+    };
+    const QByteArray path = qgetenv("PATH");
+    qputenv("PATH", at(QStringLiteral("bin")).toUtf8() + ':' + path);
+    script("echo \"$@\" > arguments\ntrap 'echo saved > saved; exit 0' TERM\nwhile true; do sleep 0.05; done\n");
+    const QString folder = at(QStringLiteral("real"));
+    HyphanetNode real(createHyphanetBackend(), folder);
+    real.setPatience(20s);
+    const auto started = real.start();
+    ASSERT_TRUE(started) << errorOf(started);
+    EXPECT_TRUE(real.state().running);
+    EXPECT_FALSE(real.state().isReady());
+    const auto configuration = readFile(folder + QStringLiteral("/freenet.ini")).value_or(QByteArray());
+    const quint16 control = configuration.mid(configuration.indexOf("fcp.port=") + 9, 5).trimmed().toUShort();
+    {
+        FcpServer fcp(kPeers, control);
+        const auto port = real.port();
+        ASSERT_TRUE(port) << errorOf(port);
+        EXPECT_EQ(real.state().peers, 2);
+        EXPECT_EQ(real.state().received, 700u);
+        real.close();
+    }
+    EXPECT_FALSE(real.state().running);
+    EXPECT_TRUE(QFile::exists(folder + QStringLiteral("/saved"))); // Not killed: it saved its data.
+    EXPECT_TRUE(QFile::exists(folder + QStringLiteral("/seednodes.fref")));
+    EXPECT_TRUE(readFile(folder + QStringLiteral("/arguments")).value_or(QByteArray()).contains("freenet.jar:"));
+
+    script("echo problem\nexit 1\n");
+    HyphanetNode broken(createHyphanetBackend(), at(QStringLiteral("broken")));
+    EXPECT_TRUE(broken.port().error().message.contains(QStringLiteral("node.log")));
+    qputenv("PATH", "/nonexistent");
+    EXPECT_TRUE(broken.start().error().message.contains(QStringLiteral("Java")));
+    qputenv("PATH", path);
+}
+#endif
 
 // ---- Gemini and Gopher --------------------------------------------------------------------------------------
 

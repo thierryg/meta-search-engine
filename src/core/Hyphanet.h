@@ -15,14 +15,18 @@ struct HyphanetOptions
     int maxMiB{4};
 };
 
-/// Reads freesites through the node of the user. Hyphanet is a separate Java program, so it cannot
-/// be a part of this one.
+/// Reads freesites through the web interface of a node: the one that this program starts, or the one
+/// of the user.
 class HyphanetClient
 {
 public:
     using OptionsProvider = std::function<HyphanetOptions()>;
 
-    HyphanetClient(HttpClient& http, OptionsProvider options) : m_http(http), m_options(std::move(options)) {}
+    /// Starts the integrated node when it is needed, and gives its address. Slow.
+    using NodeProvider = std::function<Result<QUrl>(const std::stop_token&)>;
+
+    /// Without `node`, the address of the options is used.
+    HyphanetClient(HttpClient& http, OptionsProvider options, NodeProvider node = {}) : m_http(http), m_options(std::move(options)), m_node(std::move(node)) {}
 
     /// Name of the node. An error when it does not run.
     [[nodiscard]] Result<QString> version(std::stop_token stop = {});
@@ -34,6 +38,7 @@ private:
 
     HttpClient& m_http;
     OptionsProvider m_options;
+    NodeProvider m_node;
 };
 
 /// Hyphanet has no search server: this strategy reads a public index of freesites, and keeps the

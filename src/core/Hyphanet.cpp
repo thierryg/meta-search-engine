@@ -15,9 +15,16 @@ constexpr char kAgent[] = "meta-search-engine";
 
 Result<HttpResponse> HyphanetClient::request(const QString& path, std::chrono::milliseconds timeout, std::stop_token stop)
 {
-    const HyphanetOptions options = m_options();
+    HyphanetOptions options = m_options();
     if (!options.enabled) {
         return fail(ErrorCode::Unavailable, QStringLiteral("Enable Hyphanet in the settings first"));
+    }
+    if (m_node) {
+        const auto node = m_node(stop);
+        if (!node) {
+            return std::unexpected(node.error());
+        }
+        options.node = *node;
     }
     const QString host = options.node.host();
     if (host.isEmpty() || !options.node.scheme().startsWith(QLatin1String("http"))) {

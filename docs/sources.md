@@ -13,7 +13,7 @@
 | eD2k and Kad | `emule` | Integrated engine of aMule |
 | Onion services | `onion` | Ahmia, DuckDuckGo, Brave Search, SearXNG instances, and engines in 25 subjects |
 | I2P | `i2p` | Search engines of the I2P network |
-| Hyphanet | `hyphanet` | Index of the freesites, through the node of the user |
+| Hyphanet | `hyphanet` | Index of the freesites, through the local node |
 | Gemini and Gopher | `capsule` | Kennedy, TLGS, Veronica-2 |
 | AI agents | `ai` | Agents of companies, local servers, MCP servers |
 

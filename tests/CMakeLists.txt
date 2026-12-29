@@ -48,6 +48,9 @@ foreach(suite domain network providers storage services downloads accounts agent
   mse_add_test(test_${suite} SHARDS 2 SOURCES unit/test_${suite}.cpp unit/main.cpp LIBRARIES mse_core)
 endforeach()
 target_link_libraries(test_downloads PRIVATE PkgConfig::LIBTORRENT)
+if(MSE_WITH_HYPHANET)
+  target_compile_definitions(test_hidden PRIVATE MSE_WITH_HYPHANET)
+endif()
 mse_add_test(test_books SHARDS 2 SOURCES unit/test_books.cpp LIBRARIES mse_books)
 mse_add_test(test_gui SHARDS 4 SOURCES gui/test_gui.cpp gui/main.cpp LIBRARIES mse_gui)
 

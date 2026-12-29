@@ -168,6 +168,13 @@ void MainWindow::connectNetworks()
             }
         });
     }
+    if (m_services.isAllowed(SourceGroup::Hyphanet) && m_services.usesHyphanetNode()) {
+        runAsync(this, [this] { return m_services.hyphanet().start(); }, [](const Status& started) {
+            if (!started) {
+                qWarning("Hyphanet: %s", qPrintable(started.error().message));
+            }
+        });
+    }
     if (settings.ed2kEnabled) {
         m_transfers->connectEd2k();
     }

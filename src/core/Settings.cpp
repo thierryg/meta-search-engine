@@ -278,7 +278,10 @@ QList<SettingDescriptor> buildDescriptors()
         {"i2pSubscriptions", I2p, &S::i2pSubscriptions, QT_TRANSLATE_NOOP("Settings", "Address books"), QT_TRANSLATE_NOOP("Settings", "One address per line. They translate the names of the sites.")},
         {"i2pExtra", I2p, &S::i2pExtra, QT_TRANSLATE_NOOP("Settings", "Other options of i2pd"), QT_TRANSLATE_NOOP("Settings", "One option per line, with the names of the command line of i2pd. For example: ssu2.mtu4=1400")},
 
-        {"hyphanetEnabled", Hyphanet, &S::hyphanetEnabled, QT_TRANSLATE_NOOP("Settings", "Search the freesites of Hyphanet (Freenet)"), QT_TRANSLATE_NOOP("Settings", "Hyphanet is a separate Java program: install it from hyphanet.org and start it. This program then uses its local interface.")},
+        {"hyphanetEnabled", Hyphanet, &S::hyphanetEnabled, QT_TRANSLATE_NOOP("Settings", "Search the freesites of Hyphanet (Freenet)"), QT_TRANSLATE_NOOP("Settings", "The node of Hyphanet is a part of this program, but it needs Java. It starts with the first search that needs it. The first connection takes some minutes.")},
+        {"hyphanetIntegrated", Hyphanet, &S::hyphanetIntegrated, QT_TRANSLATE_NOOP("Settings", "Use the node of this program"), QT_TRANSLATE_NOOP("Settings", "Disable this option to use a node that you installed yourself, at the address below.")},
+        {"hyphanetUpload", Hyphanet, &S::hyphanetUpload, QT_TRANSLATE_NOOP("Settings", "Maximum upload speed"), "", 10, 1000000, "KiB/s"},
+        {"hyphanetStoreMiB", Hyphanet, &S::hyphanetStoreMiB, QT_TRANSLATE_NOOP("Settings", "Disk space for the network"), QT_TRANSLATE_NOOP("Settings", "The node keeps encrypted pieces of the files of all the users."), 64, 1000000, "MiB"},
         {"hyphanetUrl", Hyphanet, &S::hyphanetUrl, QT_TRANSLATE_NOOP("Settings", "Address of the local node"), ""},
         {"hyphanetMinutes", Hyphanet, &S::hyphanetMinutes, QT_TRANSLATE_NOOP("Settings", "Waiting time for a page"), QT_TRANSLATE_NOOP("Settings", "A page that nobody asked recently takes long."), 1, 30, QT_TRANSLATE_NOOP("Settings", "minutes")},
         {"hyphanetMaxMiB", Hyphanet, &S::hyphanetMaxMiB, QT_TRANSLATE_NOOP("Settings", "Largest accepted page"), "", 1, 128, "MiB"},

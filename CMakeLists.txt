@@ -10,6 +10,7 @@ project(meta-search-engine
 option(MSE_WITH_ED2K "Integrate the eD2k and Kad engine of aMule; the program is then under the GPL" ON)
 option(MSE_WITH_TOR "Integrate Tor" ON)
 option(MSE_WITH_I2P "Integrate the I2P router i2pd" ON)
+option(MSE_WITH_HYPHANET "Install the node of Hyphanet (fred), which needs Java" ON)
 option(MSE_WITH_LLM "Integrate llama.cpp, which runs the local language models" ON)
 option(MSE_BUILD_TESTS "Build the unit, GUI and script tests" ON)
 option(MSE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
@@ -76,7 +77,7 @@ target_link_options(mse_options INTERFACE
   $<$<BOOL:${MSE_SANITIZERS}>:-fsanitize=address,undefined>
   $<$<BOOL:${MSE_COVERAGE}>:--coverage>)
 
-if(MSE_WITH_ED2K OR MSE_WITH_TOR OR MSE_WITH_I2P OR MSE_WITH_LLM)
+if(MSE_WITH_ED2K OR MSE_WITH_TOR OR MSE_WITH_I2P OR MSE_WITH_HYPHANET OR MSE_WITH_LLM)
   add_subdirectory(engines)
 endif()
 add_subdirectory(src)

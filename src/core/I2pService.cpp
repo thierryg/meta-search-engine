@@ -1,16 +1,13 @@
 #include "core/I2pService.h"
 
+#include "core/LocalPort.h"
+
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 
 #include <array>
 #include <thread>
-
-#include <arpa/inet.h>
-#include <netinet/in.h>
-#include <sys/socket.h>
-#include <unistd.h>
 
 #ifdef MSE_WITH_I2P
 #include <dlfcn.h>
@@ -47,22 +44,6 @@ public:
     void stop() override { mse_i2p_stop(); }
 };
 #endif
-
-/// A port of this computer that nothing uses now.
-quint16 freePort()
-{
-    const int descriptor = ::socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
-    sockaddr_in address{};
-    address.sin_family = AF_INET;
-    address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
-    socklen_t size = sizeof address;
-    auto* raw = reinterpret_cast<sockaddr*>(&address);
-    const bool found = descriptor >= 0 && ::bind(descriptor, raw, size) == 0 && ::getsockname(descriptor, raw, &size) == 0;
-    if (descriptor >= 0) {
-        ::close(descriptor);
-    }
-    return found ? ntohs(address.sin_port) : quint16(0);
-}
 
 } // namespace
 
@@ -109,7 +90,7 @@ Status I2pService::start()
     if (!file->tryLock()) {
         return fail(ErrorCode::Unavailable, QStringLiteral("Another process of this program already uses I2P"));
     }
-    const quint16 port = freePort();
+    const quint16 port = freeLocalPort();
     if (port == 0) {
         return fail(ErrorCode::Unavailable, QStringLiteral("No local port is free"));
     }

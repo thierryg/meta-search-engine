@@ -1275,8 +1275,26 @@ TEST_F(SwitchTest, TheBadgesFollowTheConnection)
     EXPECT_NE(picture(), good);
 }
 
-TEST_F(SwitchTest, HyphanetIsOnlyOfferedWhenItsNodeIsStarted)
+TEST_F(SwitchTest, StartsTheIntegratedNodeOfHyphanet)
 {
+    auto* hyphanet = toggle(SystemCheck::Subject::Hyphanet);
+    QString text;
+    answer(QMessageBox::Cancel, &text);
+    hyphanet->click();
+    EXPECT_TRUE(text.contains(QStringLiteral("512 MiB")));
+    EXPECT_FALSE(hyphanet->isChecked());
+    EXPECT_EQ(demo.hyphanet->starts, 0);
+    answer(QMessageBox::Yes);
+    hyphanet->click();
+    EXPECT_TRUE(demo.services->settings().hyphanetEnabled);
+    EXPECT_TRUE(QTest::qWaitFor([&] { return demo.services->hyphanet().state().isReady(); }, 20000));
+    hyphanet->click();
+    EXPECT_TRUE(QTest::qWaitFor([&] { return demo.hyphanet->stops == 1; }, 20000));
+}
+
+TEST_F(SwitchTest, TheNodeOfTheUserIsOnlyOfferedWhenItIsStarted)
+{
+    demo.change([](Settings& settings) { settings.hyphanetIntegrated = false; });
     auto* hyphanet = toggle(SystemCheck::Subject::Hyphanet);
     {
         QString address;

@@ -485,6 +485,7 @@ void SettingsPage::addExtras(SettingSection section, QFormLayout* form)
         break;
     case SettingSection::Hyphanet:
         addTest(form, tr("Test the connection"), [this] { return m_services.checkHyphanet(); });
+        addNote(form, tr("The options of this page apply at the next start of the program."));
         break;
     default:
         break;

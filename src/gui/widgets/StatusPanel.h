@@ -53,7 +53,7 @@ private:
     [[nodiscard]] Card createCard(const QString& icon, const QString& title, std::function<void()> action);
     void place();
     static void show(const Card& card, const QList<Line>& lines, const QString& action);
-    void display(const TorService::State& tor, const I2pService::State& i2p, const Ed2kStatus& ed2k);
+    void display(const TorService::State& tor, const I2pService::State& i2p, const HyphanetNode::State& hyphanet, const Ed2kStatus& ed2k);
 
     Services& m_services;
     QTimer m_timer;

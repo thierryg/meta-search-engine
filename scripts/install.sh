@@ -19,6 +19,7 @@ Options:
   --no-deps         Do not install any package
   --without-ed2k    Build without the code of aMule: the program is then not under the GPL
   --without-i2p     Build without the I2P router
+  --without-hyphanet  Install without the node of Hyphanet, which needs Java
   --without-llm     Build without the local language models
   --deps-only       Install the packages, then exit (to develop the program)
   --with-tests      Build and run the tests before installing
@@ -34,6 +35,7 @@ SCOPE=system
 WITH_DEPS=1
 WITH_ED2K=ON
 WITH_I2P=ON
+WITH_HYPHANET=ON
 WITH_LLM=ON
 WITH_TESTS=0
 DETECT_ONLY=0
@@ -52,6 +54,7 @@ parse_arguments() {
             --no-deps) WITH_DEPS=0 ;;
             --without-ed2k) WITH_ED2K=OFF ;;
             --without-i2p) WITH_I2P=OFF ;;
+            --without-hyphanet) WITH_HYPHANET=OFF ;;
             --without-llm) WITH_LLM=OFF ;;
             --deps-only) DEPS_ONLY=1 ;;
             --with-tests) WITH_TESTS=1 ;;
@@ -132,6 +135,7 @@ install_dependencies() {
     fi
 
     local -a groups=(build runtime)
+    [[ "$WITH_HYPHANET" == OFF ]] || groups+=(java)
     [[ "$WITH_TESTS" == 0 && "$DEPS_ONLY" == 0 ]] || groups+=(tests)
 
     local before after entry
@@ -187,7 +191,7 @@ build_and_install() {
     run cmake -S "$SOURCE_DIR" -B "$BUILD_DIR" -G "$BUILD_GENERATOR" \
         -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PREFIX" \
         ${CXX_COMPILER:+-DCMAKE_CXX_COMPILER="$CXX_COMPILER"} -DMSE_BUILD_TESTS="$tests" \
-        -DMSE_WITH_ED2K="$WITH_ED2K" -DMSE_WITH_I2P="$WITH_I2P" -DMSE_WITH_LLM="$WITH_LLM" -DMSE_ENGINE_JOBS="$BUILD_JOBS"
+        -DMSE_WITH_ED2K="$WITH_ED2K" -DMSE_WITH_I2P="$WITH_I2P" -DMSE_WITH_HYPHANET="$WITH_HYPHANET" -DMSE_WITH_LLM="$WITH_LLM" -DMSE_ENGINE_JOBS="$BUILD_JOBS"
     run cmake --build "$BUILD_DIR" --parallel "$BUILD_JOBS"
     if [[ "$WITH_TESTS" == 1 ]]; then
         run ctest --test-dir "$BUILD_DIR" --parallel "$BUILD_JOBS" --output-on-failure
