@@ -9,6 +9,8 @@
 - Audio and video pages are downloaded by the separate program generic-video-downloader, when it is installed.
 - Reader of EPUB, MOBI and PDF, and conversion between EPUB, MOBI, PDF, HTML and text.
 - Verification of every connection at the start, with a progress bar. The home page shows what works.
+- *Settings > Assistant* and the command `models download` accept any model in the format GGUF of huggingface.co, besides those of the catalog.
+- The window stays responsive during the verification of many sites.
 - In this window, a switch for each network and each agent chooses what the program uses now and at each start. A badge shows the state: green with a check mark, red with a cross. It follows the connection.
 - I2P leaves the network when it is disabled. To enable it again, restart the program.
 - Torrents: the details of a result show its link, with a button that copies it. The page *History* keeps the links found and downloaded, to copy them or to download them again.

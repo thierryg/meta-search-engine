@@ -28,6 +28,8 @@ signals:
 private:
     [[nodiscard]] QStringList selected() const;
     void download();
+    void add();
+    void start(const QList<LocalModel>& wanted);
     void removeSelected();
     void updateButtons();
     void setProgress(const QString& id, int percent);
@@ -35,10 +37,12 @@ private:
     Services& m_services;
     QTreeWidget* m_list;
     QPushButton* m_download;
+    QPushButton* m_add;
     QPushButton* m_stop;
     QPushButton* m_remove;
     QLabel* m_status;
     std::stop_source m_cancel;
+    QList<LocalModel> m_added; ///< Models out of the catalog, until their file is complete.
     QHash<QString, int> m_progress; ///< Percentage of the running downloads.
 };
 

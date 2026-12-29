@@ -227,10 +227,12 @@ QList<WatchTarget> Services::watchedSites(bool onlyEnabled, std::optional<Source
     QList<WatchTarget> targets;
     QHash<QString, qsizetype> known;
     for (const auto& source : m_sources.sources()) {
+        // The simple tests come first: the next ones read the address of the source.
+        if ((onlyEnabled && !source.enabled) || (group && source.group != *group) || source.kind == SourceKind::Agent || source.kind == SourceKind::Capsule) {
+            continue;
+        }
         const QString host = source.host().toLower();
-        if (host.isEmpty() || source.kind == SourceKind::Agent || source.kind == SourceKind::Capsule || source.isLocal() || (source.isOnion() && !tor) ||
-            (source.isI2p() && !i2p) || (onlyEnabled && !source.enabled) ||
-            (group && source.group != *group)) {
+        if (host.isEmpty() || source.isLocal() || (source.isOnion() && !tor) || (source.isI2p() && !i2p)) {
             continue;
         }
         const bool reviewed = source.verified.isValid() && source.origin != SourceOrigin::User;

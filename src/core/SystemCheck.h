@@ -4,7 +4,9 @@
 
 #include "core/Services.h"
 
+#include <QHash>
 #include <QObject>
+#include <QTimer>
 
 #include <thread>
 #include <vector>
@@ -83,6 +85,9 @@ private:
     Services& m_services;
     QList<Item> m_items;
     QList<int> m_rounds; ///< Verification of each line. A late answer of a previous one is ignored.
+    /// Addresses of each line of sites or of lists. Finding them reads every source, so it is done once.
+    QHash<int, QList<WatchTarget>> m_targets;
+    QTimer m_reading; ///< Groups the answers of the sites, which can be many each second.
     std::vector<std::pair<int, std::jthread>> m_threads; ///< With the position of the line.
     std::chrono::seconds m_patience{120};
     int m_round{0};

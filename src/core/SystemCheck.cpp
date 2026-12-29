@@ -10,6 +10,8 @@ namespace {
 
 /// The addresses that were just verified are not contacted again.
 constexpr qint64 kFresh = 15 * 60;
+/// Delay between two displays of the answers of the sites.
+constexpr auto kReadInterval = std::chrono::milliseconds(250);
 
 bool pauseFor(std::chrono::milliseconds duration, const std::stop_token& stop)
 {
@@ -33,7 +35,15 @@ void readEd2k(SystemCheck::Item& item, const Ed2kStatus& now)
 SystemCheck::SystemCheck(Services& services, QObject* parent) : QObject(parent), m_services(services)
 {
     connect(&services.agentMonitor(), &AgentMonitor::changed, this, &SystemCheck::readMonitors);
-    connect(&services.watcher(), &SourceWatcher::changed, this, &SystemCheck::readMonitors);
+    // One reading for each site would block the interface during a complete verification.
+    m_reading.setSingleShot(true);
+    m_reading.setInterval(kReadInterval);
+    connect(&m_reading, &QTimer::timeout, this, &SystemCheck::readMonitors);
+    connect(&services.watcher(), &SourceWatcher::changed, this, [this] {
+        if (!m_announced && !m_starting && !m_reading.isActive()) {
+            m_reading.start();
+        }
+    });
     connect(&services.watcher(), &SourceWatcher::finished, this, &SystemCheck::readMonitors);
 }
 
@@ -45,6 +55,7 @@ SystemCheck::~SystemCheck()
 void SystemCheck::close()
 {
     m_rounds.clear();
+    m_reading.stop();
     for (auto& [index, thread] : m_threads) {
         thread.request_stop();
     }
@@ -263,6 +274,7 @@ void SystemCheck::start(bool sites)
 {
     close();
     m_items.clear();
+    m_targets.clear();
     m_announced = false;
     const Settings settings = m_services.settings();
     const auto add = [this](const Item& item) { place(item, int(m_items.size())); };
@@ -297,12 +309,14 @@ void SystemCheck::start(bool sites)
         for (const auto group : allGroups()) {
             const auto known = m_services.watchedSites(true, group);
             if (!known.isEmpty()) {
+                m_targets.insert(int(m_items.size()), known);
                 add(Item{.subject = Subject::Sites, .group = group, .state = State::Running, .total = int(known.size())});
                 std::ranges::copy_if(known, std::back_inserter(targets), stale);
             }
         }
         const auto lists = m_services.watchedServerLists(true);
         if (settings.ed2kEnabled && settings.ed2kServers && !lists.isEmpty()) {
+            m_targets.insert(int(m_items.size()), lists);
             add(Item{.subject = Subject::ServerLists, .state = State::Running, .total = int(lists.size())});
             std::ranges::copy_if(lists, std::back_inserter(targets), stale);
         }
@@ -320,7 +334,8 @@ void SystemCheck::readMonitors()
         return;
     }
     const bool watching = m_services.watcher().isRunning();
-    for (auto& item : m_items) {
+    for (int index = 0; index < m_items.size(); ++index) {
+        auto& item = m_items[index];
         if (item.state != State::Running) {
             continue;
         }
@@ -334,7 +349,7 @@ void SystemCheck::readMonitors()
                 item.error = Error{known.phase == AgentMonitor::Phase::NeedsKey ? ErrorCode::Auth : ErrorCode::Network, known.detail};
             }
         } else if (item.subject == Subject::Sites || item.subject == Subject::ServerLists) {
-            const auto targets = item.subject == Subject::Sites ? m_services.watchedSites(true, item.group) : m_services.watchedServerLists(true);
+            const auto targets = m_targets.value(index);
             item.done = 0;
             item.problems.clear();
             int answered = 0;

@@ -68,11 +68,16 @@ public:
     /// The catalog, then the other GGUF files that the user copied to the directory.
     [[nodiscard]] QList<LocalModel> models() const;
     [[nodiscard]] bool isInstalled(const QString& id) const;
+    /// GGUF files behind an address of huggingface.co: a page, a file, or only "owner/name". Slow.
+    /// The site gives the size and the SHA-256 of each file, so the download can be verified.
+    [[nodiscard]] Result<QList<LocalModel>> find(const QString& address, std::stop_token stop = {}) const;
     /// The wanted model when it is installed, else the first installed one. Empty without any.
     [[nodiscard]] QString choose(const QString& wanted) const;
 
     using Progress = std::function<void(qint64 done, qint64 total)>;
     /// Downloads one model, verifies it, and continues an interrupted download. Slow.
+    [[nodiscard]] Status download(const LocalModel& model, const Progress& progress = {}, std::stop_token stop = {});
+    /// The same, for a model of the catalog.
     [[nodiscard]] Status download(const QString& id, const Progress& progress = {}, std::stop_token stop = {});
     [[nodiscard]] Status remove(const QString& id);
 

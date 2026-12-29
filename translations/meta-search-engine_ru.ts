@@ -2456,6 +2456,53 @@
         </message>
     </context>
     <context>
+        <name>mse::ModelDialog</name>
+        <message>
+            <source>Download another model</source>
+            <translation>Загрузить другую модель</translation>
+        </message>
+        <message>
+            <source>Paste the address of a model of huggingface.co that contains files GGUF. Nobody of this project has tested these models: read their license, and prefer a file named Q4_K_M.</source>
+            <translation>Вставьте адрес модели на huggingface.co, которая содержит файлы GGUF. Никто из этого проекта не проверял эти модели: прочитайте их лицензию и выбирайте лучше файл с именем Q4_K_M.</translation>
+        </message>
+        <message>
+            <source>Find the files</source>
+            <translation>Найти файлы</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Файл</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Загрузить</translation>
+        </message>
+        <message>
+            <source>Memory</source>
+            <translation>Память</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>Состояние</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Поиск…</translation>
+        </message>
+        <message>
+            <source>The author does not give the license.</source>
+            <translation>Автор не указал лицензию.</translation>
+        </message>
+        <message>
+            <source>License: %1</source>
+            <translation>Лицензия: %1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Установлена</translation>
+        </message>
+    </context>
+    <context>
         <name>mse::ModelsPanel</name>
         <message>
             <source>A model runs inside this program, on the processor. Your sentences stay on this computer. The program downloads the model once, from huggingface.co, and verifies it.</source>
@@ -2536,6 +2583,14 @@
         <message>
             <source>Delete the selected models?</source>
             <translation>Удалить выбранные модели?</translation>
+        </message>
+        <message>
+            <source>Another model</source>
+            <translation>Другая модель</translation>
+        </message>
+        <message>
+            <source>Download any model in the format GGUF from huggingface.co.</source>
+            <translation>Загрузить любую модель в формате GGUF с huggingface.co.</translation>
         </message>
     </context>
     <context>

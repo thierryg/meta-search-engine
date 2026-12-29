@@ -8,6 +8,7 @@
 #include "gui/dialogs/AboutDialog.h"
 #include "gui/dialogs/BookWindow.h"
 #include "gui/dialogs/CheckDialog.h"
+#include "gui/dialogs/ModelDialog.h"
 #include "gui/dialogs/NetworkReader.h"
 #include "gui/dialogs/SourceDialogs.h"
 #include "gui/Downloading.h"
@@ -740,6 +741,29 @@ TEST_F(GuiTest, TheModelsAreListedAndDeleted)
     answer(QMessageBox::Yes);
     button(panel, "Delete")->click();
     EXPECT_FALSE(QFile::exists(file));
+}
+
+TEST_F(GuiTest, AnotherModelIsChosenFromItsAddress)
+{
+    StubHttpClient site;
+    const QByteArray hash(64, 'b');
+    const auto file = [&hash](const char* name) { return QByteArray(R"({"rfilename": ")") + name + R"(", "lfs": {"sha256": ")" + hash + R"(", "size": 5000000}})"; };
+    site.answer("https://huggingface.co/api/models/me/Small", R"({"sha": ")" + QByteArray(40, 'a') + R"(", "siblings": [)" + file("Small-Q2_K.gguf") + ',' + file("Small-Q4_K_M.gguf") + "]}");
+    LocalModels models(nullptr, site, demo.services->models().directory(), {});
+    ModelDialog dialog(models);
+    dialog.show();
+    auto* files = child<QTreeWidget>(dialog, "modelFiles");
+    child<QLineEdit>(dialog, "modelAddress")->setText(QStringLiteral("me/Small"));
+    EXPECT_FALSE(button(dialog, "Download")->isEnabled());
+    child<QPushButton>(dialog, "findModel")->click();
+    ASSERT_TRUE(QTest::qWaitFor([&] { return files->topLevelItemCount() == 2; }, 4000));
+    EXPECT_EQ(dialog.model().id, QStringLiteral("Small-Q4_K_M")); // The usual choice.
+    EXPECT_TRUE(button(dialog, "Download")->isEnabled());
+    child<QLineEdit>(dialog, "modelAddress")->setText(QStringLiteral("https://example.org/a"));
+    child<QPushButton>(dialog, "findModel")->click();
+    ASSERT_TRUE(QTest::qWaitFor([&] { return child<QPushButton>(dialog, "findModel")->isEnabled(); }, 4000));
+    EXPECT_EQ(files->topLevelItemCount(), 0);
+    EXPECT_FALSE(button(dialog, "Download")->isEnabled());
 }
 
 TEST_F(GuiTest, AFamilyHasItsOwnPage)

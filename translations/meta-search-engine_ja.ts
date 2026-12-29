@@ -2456,6 +2456,53 @@
         </message>
     </context>
     <context>
+        <name>mse::ModelDialog</name>
+        <message>
+            <source>Download another model</source>
+            <translation>別のモデルをダウンロード</translation>
+        </message>
+        <message>
+            <source>Paste the address of a model of huggingface.co that contains files GGUF. Nobody of this project has tested these models: read their license, and prefer a file named Q4_K_M.</source>
+            <translation>GGUF ファイルを含む huggingface.co のモデルのアドレスを貼り付けてください。これらのモデルはこのプロジェクトでは誰も試験していません。ライセンスを読み、名前に Q4_K_M を含むファイルを優先してください。</translation>
+        </message>
+        <message>
+            <source>Find the files</source>
+            <translation>ファイルを探す</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>ファイル</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>ダウンロード</translation>
+        </message>
+        <message>
+            <source>Memory</source>
+            <translation>メモリー</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>状態</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>検索中…</translation>
+        </message>
+        <message>
+            <source>The author does not give the license.</source>
+            <translation>作者はライセンスを示していません。</translation>
+        </message>
+        <message>
+            <source>License: %1</source>
+            <translation>ライセンス: %1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>インストール済み</translation>
+        </message>
+    </context>
+    <context>
         <name>mse::ModelsPanel</name>
         <message>
             <source>A model runs inside this program, on the processor. Your sentences stay on this computer. The program downloads the model once, from huggingface.co, and verifies it.</source>
@@ -2536,6 +2583,14 @@
         <message>
             <source>Delete the selected models?</source>
             <translation>選択したモデルを削除しますか?</translation>
+        </message>
+        <message>
+            <source>Another model</source>
+            <translation>別のモデル</translation>
+        </message>
+        <message>
+            <source>Download any model in the format GGUF from huggingface.co.</source>
+            <translation>huggingface.co から GGUF 形式の任意のモデルをダウンロードします。</translation>
         </message>
     </context>
     <context>

@@ -2456,6 +2456,53 @@
         </message>
     </context>
     <context>
+        <name>mse::ModelDialog</name>
+        <message>
+            <source>Download another model</source>
+            <translation>다른 모델 다운로드</translation>
+        </message>
+        <message>
+            <source>Paste the address of a model of huggingface.co that contains files GGUF. Nobody of this project has tested these models: read their license, and prefer a file named Q4_K_M.</source>
+            <translation>GGUF 파일이 있는 huggingface.co 모델의 주소를 붙여넣으세요. 이 프로젝트에서는 아무도 이 모델들을 시험하지 않았습니다. 라이선스를 읽고, 이름에 Q4_K_M이 있는 파일을 우선 선택하세요.</translation>
+        </message>
+        <message>
+            <source>Find the files</source>
+            <translation>파일 찾기</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>파일</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>다운로드</translation>
+        </message>
+        <message>
+            <source>Memory</source>
+            <translation>메모리</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>상태</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>검색 중…</translation>
+        </message>
+        <message>
+            <source>The author does not give the license.</source>
+            <translation>작성자가 라이선스를 밝히지 않았습니다.</translation>
+        </message>
+        <message>
+            <source>License: %1</source>
+            <translation>라이선스: %1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>설치됨</translation>
+        </message>
+    </context>
+    <context>
         <name>mse::ModelsPanel</name>
         <message>
             <source>A model runs inside this program, on the processor. Your sentences stay on this computer. The program downloads the model once, from huggingface.co, and verifies it.</source>
@@ -2536,6 +2583,14 @@
         <message>
             <source>Delete the selected models?</source>
             <translation>선택한 모델을 삭제할까요?</translation>
+        </message>
+        <message>
+            <source>Another model</source>
+            <translation>다른 모델</translation>
+        </message>
+        <message>
+            <source>Download any model in the format GGUF from huggingface.co.</source>
+            <translation>huggingface.co에서 GGUF 형식의 모든 모델을 다운로드합니다.</translation>
         </message>
     </context>
     <context>

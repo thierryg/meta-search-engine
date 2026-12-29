@@ -99,6 +99,8 @@ The sites such as YouTube, ARTE or Mixcloud only give a page. To download its co
 
 *Settings > Assistant* downloads a model from huggingface.co, from 0.8 to 5 GB, and verifies its SHA-256. The small ones understand a sentence. Only the models of 4 billion parameters or more choose the best results well enough. Without a model, simple rules read the sentence.
 
+The button *Another model* downloads any public model in the format GGUF: paste its address on huggingface.co, then choose a file. The program verifies it with the SHA-256 that the site announces, but nobody of this project has tested these models. A model that needs an account, or that is cut in several files, must be downloaded with the browser and copied to the folder of the models. In a terminal: `meta-search-engine-cli models download ADDRESS`.
+
 ### SearXNG
 
 The general web engines refuse automated requests, and the public instances of SearXNG refuse the JSON format. Your own instance gives web results in the list:

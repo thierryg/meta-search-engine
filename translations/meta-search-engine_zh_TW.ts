@@ -2456,6 +2456,53 @@
         </message>
     </context>
     <context>
+        <name>mse::ModelDialog</name>
+        <message>
+            <source>Download another model</source>
+            <translation>下載其他模型</translation>
+        </message>
+        <message>
+            <source>Paste the address of a model of huggingface.co that contains files GGUF. Nobody of this project has tested these models: read their license, and prefer a file named Q4_K_M.</source>
+            <translation>貼上 huggingface.co 上包含 GGUF 檔案的模型網址。本專案沒有人測試過這些模型：請閱讀其授權條款，並優先選擇名稱含 Q4_K_M 的檔案。</translation>
+        </message>
+        <message>
+            <source>Find the files</source>
+            <translation>尋找檔案</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>檔案</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>下載</translation>
+        </message>
+        <message>
+            <source>Memory</source>
+            <translation>記憶體</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>狀態</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>搜尋中…</translation>
+        </message>
+        <message>
+            <source>The author does not give the license.</source>
+            <translation>作者未註明授權條款。</translation>
+        </message>
+        <message>
+            <source>License: %1</source>
+            <translation>授權條款：%1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>已安裝</translation>
+        </message>
+    </context>
+    <context>
         <name>mse::ModelsPanel</name>
         <message>
             <source>A model runs inside this program, on the processor. Your sentences stay on this computer. The program downloads the model once, from huggingface.co, and verifies it.</source>
@@ -2536,6 +2583,14 @@
         <message>
             <source>Delete the selected models?</source>
             <translation>要刪除所選的模型嗎？</translation>
+        </message>
+        <message>
+            <source>Another model</source>
+            <translation>其他模型</translation>
+        </message>
+        <message>
+            <source>Download any model in the format GGUF from huggingface.co.</source>
+            <translation>從 huggingface.co 下載任何 GGUF 格式的模型。</translation>
         </message>
     </context>
     <context>

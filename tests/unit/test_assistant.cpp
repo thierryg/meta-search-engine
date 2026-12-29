@@ -362,6 +362,67 @@ TEST_F(LocalModelsTest, TheGrammarIsGivenToTheModel)
     EXPECT_TRUE(llm->grammars.last().isEmpty());
 }
 
+/// Answer of huggingface.co about a model.
+QByteArray pageOf(const QByteArray& files, const QByteArray& more = R"("gated": false)")
+{
+    return R"({"sha": ")" + QByteArray(40, 'a') + R"(", "cardData": {"license": "mit"}, )" + more + R"(, "siblings": [)" + files + "]}";
+}
+
+QByteArray fileOf(const QByteArray& path, const QByteArray& content)
+{
+    return R"({"rfilename": ")" + path + R"(", "lfs": {"sha256": ")" + QCryptographicHash::hash(content, QCryptographicHash::Sha256).toHex() +
+           R"(", "size": )" + QByteArray::number(content.size()) + "}}";
+}
+
+TEST_F(LocalModelsTest, AModelIsFoundFromItsAddress)
+{
+    StubHttpClient site;
+    LocalModels other(std::make_unique<FakeLlm>(), site, at(QStringLiteral("models")), {});
+    const QByteArray files = fileOf("Small-Q4_K_M.gguf", content) + ',' + fileOf("sub/Small-Q8_0.gguf", "GGUF 8") + ',' + fileOf("mmproj-Small.gguf", "GGUF") + ',' +
+                             fileOf("Big-00001-of-00002.gguf", "GGUF") + ',' + fileOf("..gguf", "GGUF") + R"(,{"rfilename": "README.md", "size": 5})";
+    site.answer("https://huggingface.co/api/models/me/Small-GGUF/revision/main?blobs=true", pageOf(files));
+    for (const char* address : {"me/Small-GGUF", " https://huggingface.co/me/Small-GGUF ", "huggingface.co/me/Small-GGUF", "https://hf.co/me/Small-GGUF/tree/main"}) {
+        const auto found = other.find(QLatin1String(address));
+        ASSERT_TRUE(found) << address << errorOf(found);
+        ASSERT_EQ(found->size(), 2) << address;
+        EXPECT_EQ(found->first().id, QStringLiteral("Small-Q4_K_M"));
+        EXPECT_EQ(found->first().license, QStringLiteral("mit"));
+        EXPECT_EQ(found->last().url.toString(), QStringLiteral("https://huggingface.co/me/Small-GGUF/resolve/%1/sub/Small-Q8_0.gguf").arg(QString(40, u'a')));
+    }
+    const auto one = other.find(QStringLiteral("https://huggingface.co/me/Small-GGUF/blob/main/Small-Q4_K_M.gguf?download=true"));
+    ASSERT_TRUE(one) << errorOf(one);
+    ASSERT_EQ(one->size(), 1);
+    // The file that the site announced is the only one that is accepted.
+    site.answer("https://huggingface.co/me/Small-GGUF/resolve/", QByteArray(content.size(), 'x'));
+    EXPECT_EQ(other.download(one->first()).error().code, ErrorCode::Blocked);
+    EXPECT_FALSE(other.isInstalled(one->first().id));
+    site.answer("https://huggingface.co/me/Small-GGUF/resolve/", content);
+    const auto done = other.download(one->first());
+    ASSERT_TRUE(done) << errorOf(done);
+    EXPECT_EQ(other.choose({}), QStringLiteral("Small-Q4_K_M"));
+}
+
+TEST_F(LocalModelsTest, AWrongAddressIsRefused)
+{
+    StubHttpClient site;
+    LocalModels other(std::make_unique<FakeLlm>(), site, at(QStringLiteral("models")), {});
+    for (const char* address : {"", "model", "a/b/c", "https://example.org/me/Small-GGUF", "http://huggingface.co/me/Small", "https://huggingface.co.example.org/me/Small",
+                                "https://huggingface.co/me", "../me", "https://huggingface.co/me/Small/blob/ma%20in/a.gguf"}) {
+        const auto found = other.find(QLatin1String(address));
+        ASSERT_FALSE(found) << address;
+        EXPECT_EQ(found.error().code, ErrorCode::InvalidArgument) << address;
+    }
+    EXPECT_TRUE(site.state->requests.isEmpty());
+    site.answer("https://huggingface.co/api/models/me/Gone", {}, 401);
+    EXPECT_EQ(other.find(QStringLiteral("me/Gone")).error().code, ErrorCode::NotFound);
+    site.answer("https://huggingface.co/api/models/me/Closed", pageOf(fileOf("a.gguf", content), R"("gated": "manual")"));
+    EXPECT_EQ(other.find(QStringLiteral("me/Closed")).error().code, ErrorCode::Auth);
+    site.answer("https://huggingface.co/api/models/me/Empty", pageOf({}));
+    EXPECT_EQ(other.find(QStringLiteral("me/Empty")).error().code, ErrorCode::NotFound);
+    site.answer("https://huggingface.co/api/models/me/Strange", "<html>");
+    EXPECT_EQ(other.find(QStringLiteral("me/Strange")).error().code, ErrorCode::Format);
+}
+
 TEST(LocalModelsAbsentTest, TheProgramWorksWithoutTheEngine)
 {
     StubHttpClient http;

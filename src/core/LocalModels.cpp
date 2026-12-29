@@ -30,6 +30,42 @@ bool isSafeName(const QString& id)
     return pattern.match(id).hasMatch();
 }
 
+/// Parts of an address of huggingface.co. Everything is checked, because it becomes another address.
+struct Repository
+{
+    QString name; ///< "owner/name"
+    QString revision;
+    QString file; ///< Empty for every file.
+};
+
+std::optional<Repository> repositoryOf(const QString& address)
+{
+    static const QRegularExpression name(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"));
+    static const QRegularExpression revision(QStringLiteral("^[A-Za-z0-9][A-Za-z0-9._-]*$"));
+    QString text = address.trimmed();
+    if (name.match(text).hasMatch() && !text.startsWith(QLatin1String("huggingface.co/")) && !text.startsWith(QLatin1String("hf.co/"))) {
+        return Repository{text, QStringLiteral("main"), {}};
+    }
+    if (!text.contains(QLatin1String("://"))) {
+        text.prepend(QStringLiteral("https://"));
+    }
+    const QUrl url(text);
+    const QString host = url.host();
+    if (url.scheme() != QLatin1String("https") || (host != QLatin1String("huggingface.co") && host != QLatin1String("www.huggingface.co") && host != QLatin1String("hf.co"))) {
+        return std::nullopt;
+    }
+    const QStringList parts = url.path().split(u'/', Qt::SkipEmptyParts);
+    Repository found{parts.mid(0, 2).join(u'/'), QStringLiteral("main"), {}};
+    if (!name.match(found.name).hasMatch()) {
+        return std::nullopt;
+    }
+    if (parts.size() > 3 && (parts[2] == QLatin1String("blob") || parts[2] == QLatin1String("resolve") || parts[2] == QLatin1String("tree"))) {
+        found.revision = parts[3];
+        found.file = parts[2] == QLatin1String("tree") ? QString() : parts.mid(4).join(u'/');
+    }
+    return revision.match(found.revision).hasMatch() ? std::optional(found) : std::nullopt;
+}
+
 } // namespace
 
 const QList<LocalModel>& modelCatalog()
@@ -94,11 +130,85 @@ QString LocalModels::choose(const QString& wanted) const
     return it == list.end() ? QString() : it->id;
 }
 
+Result<QList<LocalModel>> LocalModels::find(const QString& address, std::stop_token stop) const
+{
+    const auto repository = repositoryOf(address);
+    if (!repository) {
+        return fail(ErrorCode::InvalidArgument, QStringLiteral("Give the address of a model on huggingface.co, or its name, such as owner/model-GGUF"));
+    }
+    HttpRequest request;
+    request.url = QUrl(QStringLiteral("https://huggingface.co/api/models/%1/revision/%2?blobs=true").arg(repository->name, repository->revision));
+    request.maxBytes = 8 * 1024 * 1024;
+    request.timeout = std::chrono::seconds(30);
+    const auto response = m_http.send(request, std::move(stop));
+    if (response && (response->status == 401 || response->status == 404)) { // The site does not tell them apart.
+        return fail(ErrorCode::NotFound, QStringLiteral("This model does not exist, or it is not public"));
+    }
+    if (const auto accepted = checkStatus(response, request); !accepted) {
+        return std::unexpected(accepted.error());
+    }
+    const auto root = QJsonDocument::fromJson(response->body).object();
+    if (const auto gated = root[QStringLiteral("gated")]; gated.isString() || gated.toBool()) {
+        return fail(ErrorCode::Auth, QStringLiteral("The author of this model asks for an account: download it with the browser, then copy it to the folder of the models"));
+    }
+    // The exact version, so that the file cannot change between this list and the download.
+    static const QRegularExpression commit(QStringLiteral("^[0-9a-f]{40}$"));
+    static const QRegularExpression checksum(QStringLiteral("^[0-9a-f]{64}$"));
+    static const QRegularExpression part(QStringLiteral("-\\d{5}-of-\\d{5}$"));
+    const QString version = root[QStringLiteral("sha")].toString();
+    if (!commit.match(version).hasMatch()) {
+        return fail(ErrorCode::Format, QStringLiteral("The answer of huggingface.co is not understood"));
+    }
+    QList<LocalModel> list;
+    for (const auto& item : root[QStringLiteral("siblings")].toArray()) {
+        const QString path = item[QStringLiteral("rfilename")].toString();
+        const auto stored = item[QStringLiteral("lfs")];
+        const QString sha256 = stored[QStringLiteral("sha256")].toString();
+        const qint64 size = stored[QStringLiteral("size")].toInteger();
+        if (!path.endsWith(QLatin1String(".gguf")) || (!repository->file.isEmpty() && path != repository->file) || !checksum.match(sha256).hasMatch() || size <= 0) {
+            continue;
+        }
+        const QString id = path.section(u'/', -1).chopped(5);
+        // A part of a model, or the eyes of a model that reads images, does not work alone.
+        if (!isSafeName(id) || part.match(id).hasMatch() || id.contains(QLatin1String("mmproj"), Qt::CaseInsensitive)) {
+            continue;
+        }
+        const auto known = std::ranges::find(m_catalog, sha256.toLatin1(), &LocalModel::sha256);
+        if (known != m_catalog.end()) {
+            list.append(*known);
+            continue;
+        }
+        LocalModel model;
+        model.id = model.name = id;
+        model.description = repository->name;
+        model.license = root[QStringLiteral("cardData")][QStringLiteral("license")].toString();
+        model.url.setScheme(QStringLiteral("https"));
+        model.url.setHost(QStringLiteral("huggingface.co"));
+        model.url.setPath(u'/' + repository->name + QStringLiteral("/resolve/") + version + u'/' + path);
+        model.sha256 = sha256.toLatin1();
+        model.size = size;
+        model.memoryMiB = int(size / 1048576 * 5 / 4 + 300); // With the memory of the conversation.
+        model.ranks = size > kLargeModel;
+        list.append(model);
+    }
+    if (list.isEmpty()) {
+        return fail(ErrorCode::NotFound, QStringLiteral("No usable file in the format GGUF at this address"));
+    }
+    return list;
+}
+
 Status LocalModels::download(const QString& id, const Progress& progress, std::stop_token stop)
 {
     const auto model = std::ranges::find(m_catalog, id, &LocalModel::id);
-    if (model == m_catalog.end()) {
-        return fail(ErrorCode::NotFound, QStringLiteral("Unknown model: %1").arg(id));
+    return model == m_catalog.end() ? fail(ErrorCode::NotFound, QStringLiteral("Unknown model: %1").arg(id)) : download(*model, progress, std::move(stop));
+}
+
+Status LocalModels::download(const LocalModel& wanted, const Progress& progress, std::stop_token stop)
+{
+    const auto* model = &wanted;
+    const QString id = wanted.id;
+    if (!isSafeName(id) || wanted.url.scheme() != QLatin1String("https") || wanted.size <= 0) {
+        return fail(ErrorCode::InvalidArgument, QStringLiteral("Unknown model: %1").arg(id));
     }
     if (isInstalled(id)) {
         return {};

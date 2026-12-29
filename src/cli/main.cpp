@@ -201,8 +201,26 @@ int modelsCommand(Services& services, const QStringList& arguments)
     }
     const QString action = arguments.value(0);
     if (arguments.size() == 2 && action == QLatin1String("download")) {
+        const auto catalog = models.models();
+        auto model = std::ranges::find(catalog, arguments[1], &LocalModel::id);
+        QList<LocalModel> found;
+        if (model == catalog.end()) { // An address of huggingface.co.
+            auto answer = models.find(arguments[1]);
+            if (!answer) {
+                return report(answer.error());
+            }
+            found = std::move(*answer);
+            if (found.size() > 1) {
+                out() << "Several files: give the address of one of them.\n";
+                for (const auto& each : std::as_const(found)) {
+                    out() << formatSize(each.size).rightJustified(10) << "  " << each.url.toString() << '\n';
+                }
+                return 1;
+            }
+            model = found.cbegin();
+        }
         int shown = -1;
-        const auto done = models.download(arguments[1], [&shown](qint64 now, qint64 total) {
+        const auto done = models.isInstalled(model->id) ? Status{} : models.download(*model, [&shown](qint64 now, qint64 total) {
             if (const int percent = int(now * 100 / total); percent != shown) {
                 shown = percent;
                 QTextStream(stderr) << '\r' << percent << " %" << Qt::flush;
@@ -216,7 +234,7 @@ int modelsCommand(Services& services, const QStringList& arguments)
         return done ? 0 : report(done.error());
     }
     if (!arguments.isEmpty()) {
-        return report({ErrorCode::InvalidArgument, QStringLiteral("usage: models [download|remove ID]")});
+        return report({ErrorCode::InvalidArgument, QStringLiteral("usage: models [download ID|ADDRESS] [remove ID]")});
     }
     for (const auto& model : models.models()) {
         out() << (models.isInstalled(model.id) ? "* " : "  ") << model.id.leftJustified(18) << formatSize(model.size).rightJustified(10) << "  " << model.name

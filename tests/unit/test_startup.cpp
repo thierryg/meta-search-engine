@@ -2,6 +2,7 @@
 #include "core/SystemCheck.h"
 #include "TestSupport.h"
 
+#include <QElapsedTimer>
 #include <QJsonArray>
 
 using namespace ::testing;
@@ -194,6 +195,33 @@ TEST_F(SystemCheckTest, ContactsNoNetworkThatIsNotEnabled)
     EXPECT_FALSE(ed2k->status.running);
     EXPECT_EQ(item(Subject::Files).state, State::Ok);
     EXPECT_EQ(item(Subject::Sites, SourceGroup::Web).state, State::Ok);
+}
+
+TEST_F(SystemCheckTest, GroupsTheAnswersOfTheSites)
+{
+    // Each change draws the window again: one for each site blocked the interface for minutes.
+    change([](Settings& s) { s.torEnabled = s.i2pEnabled = s.ed2kEnabled = s.hyphanetEnabled = false; });
+    QStringList web;
+    for (const auto& source : services->sources().sources()) {
+        if (source.group == SourceGroup::Web) {
+            web.append(source.id);
+        }
+    }
+    ASSERT_TRUE(services->sources().setEnabled(web, true));
+    {
+        const QMutexLocker lock(&http->mutex);
+        http->answers[QStringLiteral("http://")].status = 200;
+    }
+    QSignalSpy answers(&services->watcher(), &SourceWatcher::changed);
+    QSignalSpy changed(check.get(), &SystemCheck::changed);
+    QElapsedTimer timer;
+    timer.start();
+    run();
+    const auto sites = item(Subject::Sites, SourceGroup::Web);
+    EXPECT_GT(sites.total, 100);
+    EXPECT_EQ(sites.done, sites.total);
+    EXPECT_GT(answers.count(), sites.total);
+    EXPECT_LE(changed.count(), timer.elapsed() / 250 + 5);
 }
 
 TEST_F(SystemCheckTest, VerifiesEveryNetwork)

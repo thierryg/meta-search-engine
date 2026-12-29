@@ -3,6 +3,7 @@
 #include "core/Folders.h"
 #include "gui/Async.h"
 #include "gui/Texts.h"
+#include "gui/dialogs/ModelDialog.h"
 #include "gui/widgets/FlowLayout.h"
 #include "gui/widgets/Widgets.h"
 
@@ -26,6 +27,9 @@ ModelsPanel::ModelsPanel(Services& services, QWidget* parent) : QWidget(parent),
     auto* actions = new FlowLayout(8);
     m_download = iconButton(QStringLiteral("download"), tr("Download"), this, [this] { download(); });
     m_download->setObjectName(QStringLiteral("downloadModel"));
+    m_add = iconButton(QStringLiteral("add"), tr("Another model"), this, [this] { add(); });
+    m_add->setObjectName(QStringLiteral("addModel"));
+    m_add->setToolTip(tr("Download any model in the format GGUF from huggingface.co."));
     m_stop = iconButton(QStringLiteral("stop"), tr("Stop"), this, [this] { m_cancel.request_stop(); });
     m_remove = iconButton(QStringLiteral("remove"), tr("Delete"), this, [this] { removeSelected(); });
     auto* folder = iconButton(QStringLiteral("folder"), tr("Folder of the models"), this, [this] {
@@ -35,7 +39,7 @@ ModelsPanel::ModelsPanel(Services& services, QWidget* parent) : QWidget(parent),
         }
     });
     folder->setToolTip(tr("Other models in the format GGUF can be copied there."));
-    for (auto* button : {m_download, m_stop, m_remove, folder}) {
+    for (auto* button : {m_download, m_add, m_stop, m_remove, folder}) {
         actions->addWidget(button);
     }
     actions->addWidget(selectionButtons(m_list));
@@ -64,7 +68,13 @@ void ModelsPanel::refresh()
     const QStringList ids = selected();
     m_list->clear();
     const auto& models = m_services.models();
-    for (const auto& model : models.models()) {
+    auto list = models.models();
+    for (const auto& model : std::as_const(m_added)) {
+        if (std::ranges::find(list, model.id, &LocalModel::id) == list.end()) {
+            list.append(model);
+        }
+    }
+    for (const auto& model : std::as_const(list)) {
         const bool installed = models.isInstalled(model.id);
         const QString state = m_progress.contains(model.id) ? QStringLiteral("%1 %").arg(m_progress[model.id]) : installed ? tr("Installed") : QString();
         auto* item = addRow(m_list, {model.recommended ? tr("%1 (recommended)").arg(model.name) : model.name, state, formatSize(model.size),
@@ -82,6 +92,7 @@ void ModelsPanel::updateButtons()
     const auto& models = m_services.models();
     const auto installed = [&models](const QString& id) { return models.isInstalled(id); };
     m_download->setEnabled(models.isAvailable() && m_progress.isEmpty() && !std::ranges::all_of(ids, installed));
+    m_add->setEnabled(models.isAvailable() && m_progress.isEmpty());
     m_remove->setEnabled(m_progress.isEmpty() && std::ranges::any_of(ids, installed));
     m_stop->setEnabled(!m_progress.isEmpty());
 }
@@ -98,29 +109,49 @@ void ModelsPanel::setProgress(const QString& id, int percent)
 
 void ModelsPanel::download()
 {
-    QStringList wanted;
+    QList<LocalModel> wanted;
     qint64 size = 0;
-    for (const auto& model : modelCatalog()) {
+    for (const auto& model : modelCatalog() + m_added) {
         if (selected().contains(model.id) && !m_services.models().isInstalled(model.id)) {
-            wanted.append(model.id);
+            wanted.append(model);
             size += model.size;
         }
     }
     if (wanted.isEmpty() || !confirm(this, tr("Download %1?").arg(formatSize(size)), tr("From huggingface.co. An interrupted download continues later."))) {
         return;
     }
+    start(wanted);
+}
+
+void ModelsPanel::add()
+{
+    ModelDialog dialog(m_services.models(), this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    const auto model = dialog.model();
+    if (std::ranges::find(modelCatalog(), model.id, &LocalModel::id) == modelCatalog().end()) {
+        m_added.removeIf([&model](const LocalModel& other) { return other.id == model.id; });
+        m_added.append(model); // Stays in the list after an interruption, to continue.
+    }
+    start({model});
+}
+
+void ModelsPanel::start(const QList<LocalModel>& wanted)
+{
     m_cancel = std::stop_source();
     m_status->clear();
-    for (const auto& id : std::as_const(wanted)) {
-        m_progress[id] = 0;
+    for (const auto& model : wanted) {
+        m_progress[model.id] = 0;
     }
     refresh();
     runAsync(this,
              [wanted, stop = m_cancel.get_token(), panel = QPointer<ModelsPanel>(this), &models = m_services.models()] {
                  Status first;
-                 for (const auto& id : wanted) {
+                 for (const auto& model : wanted) {
+                     const QString id = model.id;
                      int shown = -1;
-                     const auto done = models.download(id, [&](qint64 now, qint64 total) {
+                     const auto done = models.download(model, [&](qint64 now, qint64 total) {
                          if (const int percent = int(now * 100 / total); percent != shown) {
                              shown = percent;
                              QMetaObject::invokeMethod(qApp, [panel, id, percent] {

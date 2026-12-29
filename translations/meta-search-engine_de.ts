@@ -2456,6 +2456,53 @@
         </message>
     </context>
     <context>
+        <name>mse::ModelDialog</name>
+        <message>
+            <source>Download another model</source>
+            <translation>Ein anderes Modell herunterladen</translation>
+        </message>
+        <message>
+            <source>Paste the address of a model of huggingface.co that contains files GGUF. Nobody of this project has tested these models: read their license, and prefer a file named Q4_K_M.</source>
+            <translation>Fügen Sie die Adresse eines Modells von huggingface.co ein, das GGUF-Dateien enthält. Niemand aus diesem Projekt hat diese Modelle getestet: Lesen Sie die Lizenz und bevorzugen Sie eine Datei mit dem Namen Q4_K_M.</translation>
+        </message>
+        <message>
+            <source>Find the files</source>
+            <translation>Dateien suchen</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Datei</translation>
+        </message>
+        <message>
+            <source>Download</source>
+            <translation>Herunterladen</translation>
+        </message>
+        <message>
+            <source>Memory</source>
+            <translation>Speicher</translation>
+        </message>
+        <message>
+            <source>State</source>
+            <translation>Status</translation>
+        </message>
+        <message>
+            <source>Searching…</source>
+            <translation>Suche läuft…</translation>
+        </message>
+        <message>
+            <source>The author does not give the license.</source>
+            <translation>Der Autor gibt keine Lizenz an.</translation>
+        </message>
+        <message>
+            <source>License: %1</source>
+            <translation>Lizenz: %1</translation>
+        </message>
+        <message>
+            <source>Installed</source>
+            <translation>Installiert</translation>
+        </message>
+    </context>
+    <context>
         <name>mse::ModelsPanel</name>
         <message>
             <source>A model runs inside this program, on the processor. Your sentences stay on this computer. The program downloads the model once, from huggingface.co, and verifies it.</source>
@@ -2536,6 +2583,14 @@
         <message>
             <source>Delete the selected models?</source>
             <translation>Die ausgewählten Modelle löschen?</translation>
+        </message>
+        <message>
+            <source>Another model</source>
+            <translation>Anderes Modell</translation>
+        </message>
+        <message>
+            <source>Download any model in the format GGUF from huggingface.co.</source>
+            <translation>Ein beliebiges Modell im Format GGUF von huggingface.co herunterladen.</translation>
         </message>
     </context>
     <context>
